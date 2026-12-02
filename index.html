@@ -1638,7 +1638,7 @@
                       <div style="background:#c6ecd2; border-bottom:1px solid #e3e3df; padding:8px 14px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.11em; text-transform:uppercase; color:#14532d;">{{ p.directoTxt }}</div>
                     </sc-if>
                     <sc-if value="{{ p.relojero }}" hint-placeholder-val="{{ false }}">
-                      <div style="background:#6d28d9; color:#fff; padding:10px 14px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                      <div style="background:{{ p.cabBg }}; color:#fff; padding:10px 14px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
                         <span style="font-size:14px; font-weight:700;">Lo tiene el relojero en su taller para pasar costo</span>
                         <button type="button" onClick="{{ p.regresoRelojero }}" style="margin-left:auto; border:1.5px solid #fff; background:#fff; color:#4c1d95; padding:8px 14px; min-height:40px; font-size:12px; font-weight:700; cursor:pointer;" style-hover="background:#4c1d95; color:#fff;">Ya lo regresó</button>
                       </div>
@@ -4440,7 +4440,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
           noRepara: () => this.marcarNoReparable(f, p),
           relojero: !!p.relojeroTaller,
           verR: p.tipo === "Relojería" && !p.directo,
-          rBg: p.relojeroTaller ? (p.taller === "enrique" ? "#15803d" : "#6d28d9") : "#fff", rFg: p.relojeroTaller ? "#fff" : (p.taller === "enrique" ? "#15803d" : "#6d28d9"), rBorde: p.taller === "enrique" ? "#15803d" : "#6d28d9",
+          rBg: p.relojeroTaller ? (p.taller === "enrique" ? "#15803d" : "#6d28d9") : "#fff", rFg: p.relojeroTaller ? "#fff" : (p.taller === "enrique" ? "#15803d" : "#6d28d9"), rBorde: p.taller === "enrique" ? "#15803d" : "#6d28d9", cabBg: p.taller === "enrique" ? "#15803d" : "#6d28d9",
           rTitulo: p.relojeroTaller ? "Lo tiene el relojero en su taller. Picar cuando lo regrese." : "Picar si el relojero se lo lleva a su taller para pasar costo",
           toggleR: () => p.relojeroTaller
             ? this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { relojeroTaller: false }), "Pieza “" + p.desc + "”: el relojero la regresó de su taller.")
