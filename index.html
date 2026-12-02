@@ -22,6 +22,9 @@
 @keyframes parpadeoRelojes { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .banner-relojes { animation: parpadeoRelojes 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .banner-relojes { animation: none; } }
+@keyframes parpadeoListos { 0%, 100% { background-color: #ffedd5; } 50% { background-color: #fed7aa; } }
+.banner-listos { animation: parpadeoListos 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .banner-listos { animation: none; } }
   body { margin:0; background:#fff; color:#000; font-family:Archivo, Helvetica, Arial, sans-serif; -webkit-font-smoothing:antialiased; }
   * { box-sizing:border-box; }
   input, select, textarea, button { font-family:inherit; color:#000; }
@@ -173,6 +176,12 @@
         <div class="banner-relojes" style="border:1.5px solid #78350f; background:#fef3c7; color:#78350f; padding:14px 16px; margin-bottom:16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
           <span style="font-size:15px; font-weight:700; line-height:1.35;">{{ txtRelojesAvisar }}</span>
           <button type="button" onClick="{{ verRelojesAvisar }}" style="margin-left:auto; border:1.5px solid #78350f; background:#fff; color:#78350f; padding:11px 18px; min-height:44px; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; cursor:pointer;" style-hover="background:#78350f; color:#fef3c7;">Verlas</button>
+        </div>
+      </sc-if>
+      <sc-if value="{{ hayListosBanner }}" hint-placeholder-val="{{ false }}">
+        <div class="banner-listos" style="border:1.5px solid #c2410c; background:#ffedd5; color:#7c2d12; padding:14px 16px; margin-bottom:16px; display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+          <span style="font-size:15px; font-weight:700; line-height:1.35;">{{ txtListosBanner }}</span>
+          <button type="button" onClick="{{ verListosBanner }}" style="margin-left:auto; border:1.5px solid #7c2d12; background:#fff; color:#7c2d12; padding:11px 18px; min-height:44px; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; cursor:pointer;" style-hover="background:#7c2d12; color:#fff;">Verlos para avisar</button>
         </div>
       </sc-if>
       <div style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.16em; text-transform:uppercase; color:#666; margin-bottom:14px;">{{ tituloProceso }}</div>
@@ -660,6 +669,21 @@
     <div data-m="pad" style="padding:24px 20px 60px; max-width:1000px; margin:0 auto;">
       <div style="font-size:22px; font-weight:700;">Recibir de Taller Rosa</div>
       <div style="font-size:13px; color:#555; margin:4px 0 24px;">Piezas autorizadas y agendadas con Rosa, de las tres tiendas. Márcalas al recogerlas ya reparadas.</div>
+      <sc-if value="{{ hayHechurasRosa }}" hint-placeholder-val="{{ false }}">
+        <div style="margin-bottom:26px;">
+          <div style="background:#1d4ed8; color:#fff; padding:12px 14px; font-size:15px; font-weight:700;">Hechuras autorizadas, con Taller Rosa · {{ nHechurasRosa }}</div>
+          <div style="display:grid; gap:10px; margin-top:12px;">
+            <sc-for list="{{ hechurasRosa }}" as="h" hint-placeholder-count="1">
+              <div onClick="{{ h.abrir }}" style="border:2px solid #1d4ed8; background:#eff6ff; cursor:pointer; display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 14px;" style-hover="background:#dbeafe;">
+                <span style="background:#1d4ed8; color:#fff; font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:700; letter-spacing:0.04em; padding:4px 10px;">{{ h.folio }}</span>
+                <span style="font-size:14px; font-weight:600;">{{ h.cliente }}</span>
+                <span style="font-size:13.5px; color:#1e3a8a;">{{ h.desc }}</span>
+                <span style="margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700; color:#1d4ed8; text-transform:uppercase;">{{ h.tiendaTxt }} · {{ h.diasTxt }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
       <div style="display:grid; gap:26px;">
         <sc-for list="{{ porRosaTienda }}" as="g" hint-placeholder-count="2">
           <div>
@@ -822,7 +846,12 @@
   <sc-if value="{{ esQuezadaEntregar }}" hint-placeholder-val="{{ false }}">
     <div data-m="pad" style="padding:24px 20px 60px; max-width:1000px; margin:0 auto;">
       <div style="font-size:22px; font-weight:700;">Entregar al relojero</div>
-      <div style="font-size:13px; color:#555; margin:4px 0 24px;">Relojes autorizados por el cliente que hay que llevarle a su relojero (Quezada o Enrique).</div>
+      <div style="font-size:13px; color:#555; margin:4px 0 18px;">Relojes autorizados por el cliente que hay que llevarle a su relojero. Escoge a cuál relojero le llevas.</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px;">
+        <sc-for list="{{ entBotones }}" as="b" hint-placeholder-count="2">
+          <button type="button" onClick="{{ b.go }}" style="border:2px solid #000; background:{{ b.bg }}; color:{{ b.fg }}; padding:12px 22px; min-height:48px; font-size:15px; font-weight:700; letter-spacing:0.02em; cursor:pointer;" style-hover="opacity:0.8;">{{ b.label }}</button>
+        </sc-for>
+      </div>
           <div style="display:grid; gap:24px; ">
             <sc-for list="{{ porEntregarRelojero }}" as="g" hint-placeholder-count="2">
               <div>
@@ -869,7 +898,14 @@
       <div style="font-size:22px; font-weight:700;">Recibir de relojeros</div>
       <div style="font-size:13px; color:#555; margin:4px 0 24px;">Piezas de relojería que ya están con los relojeros (Quezada y Enrique), separadas por tienda. Márcalas al recogerlas reparadas.</div>
       <div style="display:grid; gap:26px;">
-        <sc-for list="{{ porQuezadaTienda }}" as="g" hint-placeholder-count="2">
+        <sc-for list="{{ porQuezadaRelojero }}" as="r" hint-placeholder-count="2">
+          <div>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:{{ r.bg }}; color:{{ r.fg }}; padding:14px 18px;">
+              <span style="font-size:20px; font-weight:800; letter-spacing:0.02em; text-transform:uppercase;">Relojero {{ r.nombre }}</span>
+              <span style="margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:16px; font-weight:700;">{{ r.n }} {{ r.pal }}</span>
+            </div>
+            <div style="display:grid; gap:18px; margin-top:12px; border-left:6px solid {{ r.bg }}; padding-left:10px;">
+        <sc-for list="{{ r.tiendas }}" as="g" hint-placeholder-count="2">
           <div>
             <div onClick="{{ g.alternar }}" style="cursor:pointer; user-select:none; display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:1px solid #e3e3df; background:#f4f4f1; color:#000; padding:11px 14px;">
               <span style="font-size:15px; font-weight:700;">{{ g.tienda }}</span>
@@ -898,6 +934,9 @@
                   </div>
                 </div>
               </sc-for>
+            </div>
+          </div>
+        </sc-for>
             </div>
           </div>
         </sc-for>
@@ -1243,7 +1282,12 @@
   <sc-if value="{{ esBitacoraRelojes }}" hint-placeholder-val="{{ false }}">
     <div data-m="pad" style="padding:24px 20px 60px; max-width:1500px; margin:0 auto;">
       <div style="font-size:22px; font-weight:700;">Bitácora relojes</div>
-      <div style="font-size:13px; color:#555; margin:4px 0 24px;">En qué paso va cada reloj de cada tienda, desde que llega a Revolución hasta que regresa. Solo informativo.</div>
+      <div style="font-size:13px; color:#555; margin:4px 0 16px;">En qué paso va cada reloj de cada tienda, desde que llega a Revolución hasta que regresa. Solo informativo.</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px;">
+        <sc-for list="{{ botonesBitRel }}" as="b" hint-placeholder-count="3">
+          <button type="button" onClick="{{ b.go }}" style="border:2px solid #000; background:{{ b.bg }}; color:{{ b.fg }}; padding:11px 20px; min-height:44px; font-size:14px; font-weight:700; letter-spacing:0.02em; cursor:pointer;" style-hover="opacity:0.8;">{{ b.label }}</button>
+        </sc-for>
+      </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr)); gap:18px; align-items:start;">
         <sc-for list="{{ bitacoraRelojes }}" as="t" hint-placeholder-count="3">
           <div>
@@ -1297,7 +1341,7 @@
               </div>
               <sc-for list="{{ r.piezas }}" as="q" hint-placeholder-count="1">
                 <div style="display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap;">
-                  <div style="flex:1; min-width:220px; font-size:13px;">{{ q.desc }}</div>
+                  <span style="background:{{ q.relojeroBg }}; color:{{ q.relojeroFg }}; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; padding:4px 8px; min-width:86px; text-align:center;">{{ q.relojero }}</span><div style="flex:1; min-width:220px; font-size:13px;">{{ q.desc }}</div>
                   <span style="font-family:'IBM Plex Mono',monospace; font-size:12.5px; font-weight:600;">{{ q.montoTxt }}</span>
                   <span style="background:{{ q.estBg }}; color:{{ q.estFg }}; padding:4px 9px; font-size:12px; font-weight:700;">{{ q.estadoTxt }}</span>
                 </div>
@@ -1629,7 +1673,7 @@
                     </div>
               <div style="display:grid; gap:6px;">
                 <sc-if value="{{ p.verR }}" hint-placeholder-val="{{ false }}">
-                  <button type="button" onClick="{{ p.toggleR }}" title="{{ p.rTitulo }}" style="justify-self:end; width:48px; height:48px; border:2.5px solid {{ p.rBorde }}; background:{{ p.rBg }}; color:{{ p.rFg }}; font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:700; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;">R</button>
+                  <button type="button" onClick="{{ p.toggleR }}" title="{{ p.rTitulo }}" style="justify-self:end; width:48px; height:48px; border:2.5px solid {{ p.rBorde }}; border-color:{{ p.rBorde }}; background:{{ p.rBg }}; color:{{ p.rFg }}; font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:700; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center;">R</button>
                 </sc-if>
                 <sc-if value="{{ p.comCerrado }}" hint-placeholder-val="{{ true }}">
                   <button type="button" onClick="{{ p.abrirCom }}" style="justify-self:start; margin-left:24px; border:1px dashed #8a8a8a; background:#fff; padding:10px 14px; min-height:44px; font-size:12.5px; font-weight:600; cursor:pointer;" style-hover="background:#f0f0f0;">+ Agregar comentario para el cliente</button>
@@ -2473,6 +2517,7 @@ const TALLER_TXT = { francisco: "Francisco", rosa: "Rosa", reloj: "Quezada", enr
 const esRelojero = t => t === "reloj" || t === "enrique";
 const enGrupo = (taller, g) => g === "reloj" ? esRelojero(taller) : taller === g;
 const RELOJERO_COLOR = { reloj: ["#000", "#fff"], enrique: ["#7c2d12", "#fff"] };
+const etiquetaGarantia = p => (p.garantia && (p.estatus === "autorizado" || p.estatus === "taller")) ? "GARANTÍA · " : "";
 
 const P_TXT = { esperando_costo: "Sin costo", cotizado: "Cotizado", autorizado: "Autorizado", taller: "En taller", reparado: "Listo", rechazado: "No autorizó" };
 const P_OSCURO = { esperando_costo: 1, reparado: 1 };
@@ -3335,6 +3380,33 @@ class Component extends DCLogic {
       draftP: {}, draftF: {}, msgDetalle: "Movimiento deshecho. El folio volvió al paso anterior."
     }));
   }
+  /* Pasa una pieza de relojería de un relojero al otro. Si ya la tenía el anterior
+     (taller), queda autorizada para entregarse al nuevo. Todo va al historial con el motivo. */
+  /* Proceso de garantía del folio: las piezas reparadas vuelven a su taller o relojero
+     como autorizadas y marcadas en garantía, para que las revisen. Queda en el historial. */
+  garantiaFolio(folioId, motivo) {
+    this.actualiza(folioId, x => {
+      const movidas = x.piezas.filter(p => p.estatus === "reparado" && !p.sinReparacion);
+      if (!movidas.length) return x;
+      const ids = movidas.map(p => p.id);
+      const piezas = x.piezas.map(q => ids.indexOf(q.id) >= 0 ? Object.assign({}, q, { estatus: "autorizado", relojeroTaller: false, rosaTaller: false, garantia: true }) : q);
+      const dests = Array.from(new Set(movidas.map(p => TALLER_TXT[p.taller] || p.taller))).join(" y ");
+      const fase = x.tienda === "t1" ? "proceso" : "pendiente_salida";
+      const txt = "Proceso de garantía: " + motivo + ". Vuelve a " + dests + " para revisarla." + (x.tienda !== "t1" ? " Se traslada a Revolución." : "");
+      return this.registrar(Object.assign({}, x, { piezas, fase }), txt);
+    });
+  }
+  cambiaRelojero(folioId, piezaId, motivo) {
+    this.actualiza(folioId, x => {
+      const p = x.piezas.find(q => q.id === piezaId);
+      if (!p || !esRelojero(p.taller)) return x;
+      const nuevo = p.taller === "reloj" ? "enrique" : "reloj";
+      const conRelojero = p.estatus === "taller";
+      const piezas = x.piezas.map(q => q.id === piezaId ? Object.assign({}, q, { taller: nuevo, relojeroTaller: false, estatus: conRelojero ? "autorizado" : q.estatus }) : q);
+      const txt = "Pieza “" + p.desc + "”: cambiada de " + TALLER_TXT[p.taller] + " a " + TALLER_TXT[nuevo] + ". Motivo: " + motivo + (conRelojero ? ". Pendiente de entregar al nuevo relojero." : ".");
+      return this.registrar(Object.assign({}, x, { piezas }), txt);
+    });
+  }
   cambiaPieza(folioId, piezaId, fn, texto) {
     // Si la acción no cambiaría nada, es un toque repetido o alguien más ya
     // la marcó desde otro dispositivo: se avisa en vez de duplicar el registro.
@@ -3379,7 +3451,7 @@ class Component extends DCLogic {
     /* En Revolución esa etapa no existe: si quedó puesta, se lee como en proceso. */
     if (f.fase === "listo_regreso" && f.tienda !== "t1") return "listo_regreso";
     const soloRosa = f.piezas.every(p => p.taller === "rosa");
-    if (!soloRosa) {
+    if (!soloRosa || f.piezas.some(p => p.taller === "rosa" && p.garantia && p.estatus === "autorizado")) {
       if (f.fase === "recibido") return "recibido";
       if (f.fase === "pendiente_salida") return "pendiente_salida";
       if (f.fase === "traslado") return "traslado";
@@ -3440,7 +3512,8 @@ class Component extends DCLogic {
       const est = this.estatusLista(f);
       if (fe === "activos" && !this.activo(f)) return false;
       if (fe === "parados" && !this.parado(f)) return false;
-      if (fe !== "activos" && fe !== "todos" && fe !== "parados" && est !== fe) return false;
+      if (fe === "estancado" && !this.avisoEstancado(f)) return false;
+      if (fe !== "activos" && fe !== "todos" && fe !== "parados" && fe !== "estancado" && est !== fe) return false;
       if (q) {
         const texto = (f.folioFisico + " " + f.interno + " " + f.cliente + " " + f.tel + " " + f.piezas.map(p => p.desc + " " + p.trabajo + " " + (TALLER_TXT[p.taller] || "")).join(" ")).toLowerCase();
         if (!texto.includes(q)) {
@@ -3848,6 +3921,15 @@ class Component extends DCLogic {
         if (soloLider && !p.directo && (p.estatus === "esperando_costo" || p.estatus === "cotizado")) marcaDir("Autorizado de entrada", true, "el cliente autorizó sin pedir cotización.", false);
         if (soloLider && p.directo && (p.estatus === "esperando_costo" || p.estatus === "autorizado")) marcaDir("Regresar a cotización", false, "regresa al flujo normal de cotización.", false);
       }
+      /* Cambio de relojero dentro de la reparación: se puede en cualquier paso antes
+         de que la pieza quede reparada. Pide motivo y queda en el historial. */
+      if (p.tipo === "Relojería" && esRelojero(p.taller) && ["esperando_costo", "cotizado", "autorizado", "taller"].indexOf(p.estatus) >= 0 && f.fase !== "entregado" && f.fase !== "baja") {
+        const otro = p.taller === "reloj" ? "enrique" : "reloj";
+        acc.push({
+          label: "Pasar a " + TALLER_TXT[otro], bg: RELOJERO_COLOR[otro][0], fg: RELOJERO_COLOR[otro][1],
+          run: () => { const m = window.prompt("¿Por qué pasa a " + TALLER_TXT[otro] + "? Ej.: el relojero actual no pudo repararlo", ""); if (!m || !m.trim()) return; this.cambiaRelojero(f.id, p.id, m.trim()); }
+        });
+      }
       const oscuro = P_OSCURO[p.estatus];
       return {
         num: String(i + 1), desc: p.desc,
@@ -3903,10 +3985,15 @@ class Component extends DCLogic {
     if (puedeAvisar) {
       accF.push({ label: "Ya lo llamé", bg: "#000", fg: "#fff", run: () => this.actualiza(f.id, x => Object.assign(this.registrar(x, "Se llamó al cliente, todas las piezas están listas."), { fase: "avisado" })) });
       accF.push({ label: "Mandé WhatsApp", bg: "#fff", fg: "#000", run: () => this.actualiza(f.id, x => Object.assign(this.registrar(x, "Se avisó al cliente por WhatsApp."), { fase: "avisado" })) });
-      accF.push({ label: "Garantía · no quedó bien", bg: "#fff", fg: "#b91c1c", run: () => { const m = window.prompt("¿Qué no quedó bien en el trabajo?", ""); if (!m || !m.trim()) return; const d = window.prompt("¿A dónde se manda? Escribe: relojero o taller", "taller"); if (!d || !d.trim()) return; this.actualiza(f.id, x => Object.assign(this.registrar(x, "Garantía (" + d.trim() + "): " + m.trim()), { fase: "garantia", garantia: true, piezas: x.piezas.map(p => p.estatus === "reparado" ? Object.assign({}, p, { estatus: "taller" }) : p) })); } });
       /* Revolución repara, pero el cliente quiere recoger en otra tienda: el folio
          pasa a esa tienda y el traslado final de Revolución lo lleva allá. */
       if (f.tienda === "t1") accF.push({ label: "Cliente lo recoge en otra tienda", bg: "#fff", fg: "#78350f", run: () => { const d = window.prompt("¿En qué tienda lo recoge el cliente? Escribe: senderos o alsuper", ""); const k = (d || "").trim().toLowerCase(); const dest = k.startsWith("sen") ? "t2" : (k.startsWith("als") || k.startsWith("cam")) ? "t3" : null; if (!dest) return; const nom = dest === "t2" ? "Senderos" : "Alsuper Campesino"; this.actualiza(f.id, x => Object.assign(this.registrar(x, "El cliente pidió recoger en " + nom + ". El folio pasa a esa tienda; Revolución lo traslada."), { tienda: dest, fase: "proceso" })); } });
+    }
+    /* Proceso de garantía: el cliente se queja de algo ya reparado. Todas las piezas
+       reparadas del folio vuelven a su taller o relojero como autorizadas y marcadas
+       en garantía; si el folio está en tienda, se traslada a Revolución primero. */
+    if (f.piezas.some(p => p.estatus === "reparado" && !p.sinReparacion) && ["entregado", "baja", "hechura", "hechura_baja"].indexOf(f.fase) < 0) {
+      accF.push({ label: "Proceso de garantía", bg: "#fff", fg: "#b91c1c", run: () => { const m = window.prompt("¿Qué no quedó bien? (queja del cliente)", ""); if (!m || !m.trim()) return; this.garantiaFolio(f.id, m.trim()); } });
     }
     if (f.fase === "garantia") {
       accF.push({ label: "Regresó de garantía · volver a avisar", bg: "#000", fg: "#fff", run: () => this.actualiza(f.id, x => Object.assign(this.registrar(x, "Regresó de garantía, el trabajo ya está bien."), { fase: "proceso", garantia: false, piezas: x.piezas.map(p => p.estatus === "taller" ? Object.assign({}, p, { estatus: "reparado" }) : p) })) });
@@ -4242,6 +4329,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       });
     };
     ["porRosaTienda", "porTrasladoFinalTienda", "porFranciscoTienda", "porQuezadaTienda", "porDarSalidaTaller", "porAvisarTaller"].forEach(k => { if (Array.isArray(v[k])) v[k] = plegar(v[k], k); });
+    if (Array.isArray(v.porQuezadaRelojero)) v.porQuezadaRelojero = v.porQuezadaRelojero.map(r => Object.assign({}, r, { tiendas: plegar(r.tiendas, "qr:" + r.nombre) }));
     if (Array.isArray(v.porCotizarTienda)) v.porCotizarTienda = v.porCotizarTienda.map(td => Object.assign({}, td, { tipos: plegar(td.tipos, "cot:" + td.tienda) }));
     if (Array.isArray(v.porCotizarTienda)) v.porCotizarTienda = v.porCotizarTienda.map(td => Object.assign({}, td, { tipos: (td.tipos || []).map(g => {
       const orden = [], mapa = {};
@@ -4569,7 +4657,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       });
     });
     const nSalidaRosaPzs = porSalidaRosa.reduce((a, g) => a + g.nPzs, 0);
-    const porDarSalida = (!this.verTodo() ? this.state.folios.filter(f => f.tienda === tOp && f.fase === "pendiente_salida" && f.piezas.some(p => p.taller !== "rosa")) : []).map(f => {
+    const porDarSalida = (!this.verTodo() ? this.state.folios.filter(f => f.tienda === tOp && f.fase === "pendiente_salida" && f.piezas.some(p => p.taller !== "rosa" || (p.garantia && p.estatus === "autorizado"))) : []).map(f => {
       const d = s.draftSalida[f.id] || { quien: "" };
       const setQuien = e => { const v = e.target.value; this.setState(st => ({ draftSalida: Object.assign({}, st.draftSalida, { [f.id]: { quien: v } }) })); };
       return {
@@ -4645,7 +4733,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         if ((p.estatus === "autorizado" && p.taller === "rosa") || sinRep) {
           porRosa.push({ sinRep, conRep: !sinRep,
             folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, tienda, tiendaId: f.tienda,
-            desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+            desc: etiquetaGarantia(p) + p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
             trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
             abrir: () => this.abrir(f),
             recibir: e => { if (e && e.stopPropagation) e.stopPropagation(); if (sinRep) this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { regresoRosa: true }), "Pieza “" + p.desc + "”: recibida de Taller Rosa sin reparar (el cliente no autorizó). Lista para regresarla al cliente."); else this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { estatus: "reparado" }), "Pieza “" + p.desc + "”: recibida de Taller Rosa, reparada."); }
@@ -4683,7 +4771,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
               com: fcom, comAbierto: fabierto, comCerrado: !fabierto,
               abrirCom: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(st => ({ comAbierto: Object.assign({}, st.comAbierto, { ["frc" + p.id]: true }) })); },
               setCom: e => { const v = e.target.value; this.setState(st => ({ draftSalida: Object.assign({}, st.draftSalida, { ["frc" + p.id]: { com: v } }) })); },
-              desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+              desc: etiquetaGarantia(p) + p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
               trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
               quien: dq, parar: e => e.stopPropagation(),
               setQuien: e => { const v = e.target.value; this.setState(st => ({ draftSalida: Object.assign({}, st.draftSalida, { ["frn" + p.id]: { quien: v } }) })); },
@@ -4703,7 +4791,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
             porEntregarQuezada.push({
               relojeroKey: p.taller, relojero: TALLER_TXT[p.taller], relojeroBg: RELOJERO_COLOR[p.taller][0], relojeroFg: RELOJERO_COLOR[p.taller][1],
               folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, tienda, tiendaId: f.tienda,
-              desc: p.desc + (p.marca ? " · " + p.marca : "") + (p.color ? " · " + p.color : ""),
+              desc: etiquetaGarantia(p) + p.desc + (p.marca ? " · " + p.marca : "") + (p.color ? " · " + p.color : ""),
               trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
               quien: de, parar: e => e.stopPropagation(),
               setQuien: e => { const v = e.target.value; this.setState(st => ({ draftSalida: Object.assign({}, st.draftSalida, { ["eqz" + p.id]: { quien: v } }) })); },
@@ -4722,12 +4810,12 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
             const fQz = evQz ? String(evQz.fecha || "").slice(0, 10) : "";
             const dQz = fQz ? Math.max(0, Math.round((new Date(hoy() + "T12:00:00") - new Date(fQz + "T12:00:00")) / 864e5)) : null;
             porQuezada.push({
-              relojero: TALLER_TXT[p.taller], relojeroBg: RELOJERO_COLOR[p.taller][0], relojeroFg: RELOJERO_COLOR[p.taller][1],
+              relojeroKey: p.taller, relojero: TALLER_TXT[p.taller], relojeroBg: RELOJERO_COLOR[p.taller][0], relojeroFg: RELOJERO_COLOR[p.taller][1],
               hayEntregaQz: !!fQz,
               entregaQzTxt: fQz ? "Se le entregó el " + fechaCorta(fQz) : "",
               diasQzTxt: dQz === null ? "" : dQz === 0 ? "hoy" : dQz === 1 ? "hace 1 día" : "hace " + dQz + " días",
               folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, tienda, tiendaId: f.tienda,
-              desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+              desc: etiquetaGarantia(p) + p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
               trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
               quien: dqz, parar: e => e.stopPropagation(),
               setQuien: e => { const v = e.target.value; this.setState(st => ({ draftSalida: Object.assign({}, st.draftSalida, { ["qz" + p.id]: { quien: v } }) })); },
@@ -4885,6 +4973,9 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
        cuenta para la tienda que se está viendo (Senderos y Alsuper; Revolución no). */
     const tiendaBanner = soyLider ? ft : ((ses || {}).tienda);
     const relojesAvisarBanner = tiendaBanner && tiendaBanner !== "t1" ? porAvisar.filter(p => p.tiendaId === tiendaBanner && enGrupo(p.taller, "reloj")) : [];
+    /* Folios listos que el cliente todavía no sabe, de la tienda que se está viendo. */
+    const entSel = s.entRel === "enrique" || s.entRel === "reloj" ? s.entRel : (porEntregarQuezada.some(p => p.relojeroKey === "reloj") || !porEntregarQuezada.some(p => p.relojeroKey === "enrique") ? "reloj" : "enrique");
+    const listosBanner = visibles.filter(f => this.estatusLista(f) === "listo" && (!tiendaBanner || f.tienda === tiendaBanner));
     /* Llamar hoy: clientes avisados que llevan 7 días o más sin pasar a recoger,
        contados desde el primer aviso. El más viejo arriba. */
     const LLAMAR_DIAS = 7;
@@ -4995,7 +5086,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         { n: porLlamar.filter(r => r.tiendaId === td.id).length, txt: "Llamar hoy: avisados 7 días o más", color: "crema", g: 4, go: irT("llamadas") },
         /* Los que ya llevan dos avisos o más y siguen sin pasar no se arreglan
            con otra llamada: se separan para que alguien decida qué hacer. */
-        { n: fs.filter(f => this.avisoEstancado(f)).length, txt: "Avisados varias veces y siguen sin pasar", color: "rojo", g: 4, go: irL("avisado") },
+        { n: fs.filter(f => this.avisoEstancado(f)).length, txt: "Avisados varias veces y siguen sin pasar", color: "rojo", g: 4, go: irL("estancado") },
         { n: fs.filter(f => f.piezas.some(p => p.estatus === "rechazado" && !p.entregadaCliente)).length, txt: "No autorizada, hay que regresarla al cliente", color: "rojo", g: 5, go: irT("devoluciones_tienda") }
       ];
     };
@@ -5083,6 +5174,11 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         ? "Hay 1 cotización de reloj lista para dar al cliente y que autorice."
         : "Hay " + relojesAvisarBanner.length + " cotizaciones de reloj listas para dar al cliente y que autoricen.",
       verRelojesAvisar: irP("avisar", { avisarTaller: "reloj" }),
+      hayListosBanner: listosBanner.length > 0,
+      txtListosBanner: listosBanner.length === 1
+        ? "Hay piezas listas y el cliente no sabe: llámale para avisarle."
+        : "Hay piezas listas y el cliente no sabe (" + listosBanner.length + " folios): llámales para avisarles.",
+      verListosBanner: irLista("listo", tiendaBanner || "todas"),
       txtParados: parados.length === 1
         ? "Hay 1 folio olvidado: " + this.diasSinMover(parados[0]) + " días sin un solo movimiento. " + this.motivoParado(parados[0])
         : "Hay " + parados.length + " folios olvidados: llevan 15 días o más sin un solo movimiento. Ábrelos: cada uno dice quién lo tiene detenido.",
@@ -5158,7 +5254,9 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       ...(s.pantalla === "bitacoras" ? this.bitVals() : { esBitacoras: false }),
       esBitacoraRelojes: s.pantalla === "bitacora_relojes" && this.verTodo(),
       esBitacoraRosa: s.pantalla === "bitacora_rosa",
-      bitacoraRelojes: TIENDAS.map(td => { const items = this.relojesLista(td.id, true); return { nombre: td.nombre, items, hay: items.length > 0, vacio: items.length === 0, nTxt: items.length === 1 ? "1 folio" : items.length + " folios" }; }),
+      bitacoraRelojes: TIENDAS.map(td => { const items = this.relojesLista(td.id, true).map(r => Object.assign({}, r, { piezas: r.piezas.filter(q => !s.bitRel || q.relojero === TALLER_TXT[s.bitRel]) })).filter(r => r.piezas.length); return { nombre: td.nombre, items, hay: items.length > 0, vacio: items.length === 0, nTxt: items.length === 1 ? "1 folio" : items.length + " folios" }; }),
+      botonesBitRel: [{ k: "", t: "Todos", n: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).reduce((b, r) => b + r.piezas.length, 0), 0), c: ["#000", "#fff"] }, { k: "reloj", t: "Quezada", n: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).reduce((b, r) => b + r.piezas.filter(q => q.relojero === "Quezada").length, 0), 0), c: RELOJERO_COLOR.reloj }, { k: "enrique", t: "Enrique", n: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).reduce((b, r) => b + r.piezas.filter(q => q.relojero === "Enrique").length, 0), 0), c: RELOJERO_COLOR.enrique }].map(o => ({
+        label: o.t + " · " + o.n, bg: (s.bitRel || "") === o.k ? o.c[0] : "#fff", fg: (s.bitRel || "") === o.k ? o.c[1] : o.c[0], go: () => this.setState({ bitRel: o.k }) })),
       porPrecioPublico, sinPrecioPublico: porPrecioPublico.length === 0,
       esperaCosto, hayEsperaCosto: esperaCosto.length > 0, nEsperaCosto: String(esperaCosto.length),
       bitacoraRosa: (() => { const selRosa = this.comoTienda() || (this.verTodo() ? null : (this.state.sesion || {}).tienda); return TIENDAS.filter(td => !selRosa || td.id === selRosa); })().map(td => {
@@ -5229,11 +5327,25 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       porFranciscoTienda: tiendasVis.map(td => ({ tienda: td.nombre, n: String(porFrancisco.filter(p => p.tiendaId === td.id).length), piezas: porFrancisco.filter(p => p.tiendaId === td.id), folios: juntarPorFolio(porFrancisco.filter(p => p.tiendaId === td.id)), vacio: porFrancisco.filter(p => p.tiendaId === td.id).length === 0 })).filter(g => !g.vacio),
       sinFrancisco: porFrancisco.length === 0,
       esQuezada: s.pantalla === "quezada" && this.verTodo(),
+      porQuezadaRelojero: ["reloj", "enrique"].map(k => {
+        const ps = porQuezada.filter(p => p.relojeroKey === k);
+        return { nombre: TALLER_TXT[k], n: String(ps.length), pal: ps.length === 1 ? "pieza" : "piezas", bg: RELOJERO_COLOR[k][0], fg: RELOJERO_COLOR[k][1],
+          tiendas: tiendasVis.map(td => { const pz = ps.filter(p => p.tiendaId === td.id); return { ancla: k + ":" + td.id, tienda: td.nombre, n: String(pz.length), pal: pz.length === 1 ? "pieza" : "piezas", piezas: pz, vacio: pz.length === 0 }; }).filter(g => !g.vacio) };
+      }).filter(r => r.n !== "0"),
       porQuezadaTienda: tiendasVis.map(td => ({ tienda: td.nombre, n: String(porQuezada.filter(p => p.tiendaId === td.id).length), piezas: porQuezada.filter(p => p.tiendaId === td.id), vacio: porQuezada.filter(p => p.tiendaId === td.id).length === 0 })).filter(g => !g.vacio),
       sinQuezada: porQuezada.length === 0,
-      porEntregarRelojero: ["reloj", "enrique"].map(k => { const ps = porEntregarQuezada.filter(p => p.relojeroKey === k); return { nombre: TALLER_TXT[k], n: String(ps.length), pal: ps.length === 1 ? "pieza" : "piezas", bg: RELOJERO_COLOR[k][0], fg: RELOJERO_COLOR[k][1], piezas: ps }; }).filter(g => g.piezas.length),
+      entBotones: ["reloj", "enrique"].map(k => { const n = porEntregarQuezada.filter(p => p.relojeroKey === k).length; const on = entSel === k; return { label: TALLER_TXT[k] + " · " + n + (n === 1 ? " pieza" : " piezas"), bg: on ? RELOJERO_COLOR[k][0] : "#fff", fg: on ? RELOJERO_COLOR[k][1] : RELOJERO_COLOR[k][0], go: () => this.setState({ entRel: k }) }; }),
+      porEntregarRelojero: [entSel].map(k => { const ps = porEntregarQuezada.filter(p => p.relojeroKey === k); return { nombre: TALLER_TXT[k], n: String(ps.length), pal: ps.length === 1 ? "pieza" : "piezas", bg: RELOJERO_COLOR[k][0], fg: RELOJERO_COLOR[k][1], piezas: ps }; }).filter(g => g.piezas.length),
       porEntregarQuezada, esQuezadaEntregar: s.pantalla === "quezada_entregar" && this.verTodo(), sinEntregarQuezada: porEntregarQuezada.length === 0, hayEntregarQuezada: porEntregarQuezada.length > 0, nEntregarQuezada: String(porEntregarQuezada.length),
       esRosaRecibir: s.pantalla === "rosa_recibir",
+      hayHechurasRosa: (s.hechuras || []).some(f => f.fase === "hechura" && f.hEtapa === "trabajando" && tiendasVis.some(td => td.id === f.tienda)),
+      nHechurasRosa: String((s.hechuras || []).filter(f => f.fase === "hechura" && f.hEtapa === "trabajando" && tiendasVis.some(td => td.id === f.tienda)).length),
+      hechurasRosa: (s.hechuras || []).filter(f => f.fase === "hechura" && f.hEtapa === "trabajando" && tiendasVis.some(td => td.id === f.tienda)).map(f => {
+        const d = this.diasSinMover(f);
+        return { folio: f.folioFisico, cliente: f.cliente || "—", desc: (f.piezas || []).map(p => p.desc).filter(Boolean).join(" · ") || "Hechura",
+          tiendaTxt: (TIENDAS.find(t => t.id === f.tienda) || {}).corto || "—", diasTxt: d === 1 ? "1 día con Rosa" : d + " días con Rosa",
+          abrir: () => this.setState({ pantalla: "hechuras", tabTablero: f.tienda, hTab: "trabajando", hBusca: f.folioFisico }) };
+      }),
       porRosaTienda: tiendasVis.map(td => ({ tienda: td.nombre, n: String(porRosa.filter(p => p.tiendaId === td.id).length), piezas: (() => { const m = []; porRosa.filter(p => p.tiendaId === td.id).forEach(p => { let g = m.find(x => x.folio === p.folio); if (!g) { g = Object.assign({}, p, { items: [] }); m.push(g); } g.items.push(p); }); return m.map(g => Object.assign(g, { varias: g.items.length > 1, nPz: g.items.length + " piezas juntas" })); })(), vacio: porRosa.filter(p => p.tiendaId === td.id).length === 0 })).filter(g => !g.vacio),
       sinRosa: porRosa.length === 0,
       verCostos: this.verTodo(),
@@ -5267,7 +5379,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         { n: cuenta("listo"), txt: "Listos y el cliente no sabe", color: "naranja", g: 4, go: irA("listo") },
         { n: cuentaAvisado(), txt: "Listos y avisados que no han pasado a recoger", color: "crema", g: 4, go: irA("avisado") },
         { n: porLlamar.length, txt: "Llamar hoy: avisados 7 días o más", color: "crema", g: 4, go: irP("llamadas") },
-        { n: cuentaEstancado(), txt: "Avisados varias veces y siguen sin pasar", color: "rojo", g: 4, go: irA("avisado") },
+        { n: cuentaEstancado(), txt: "Avisados varias veces y siguen sin pasar", color: "rojo", g: 4, go: irA("estancado") },
         { n: nf(porDevolverCliente), txt: "No autorizada, hay que regresarla al cliente", color: "rojo", g: 5, go: irP("devoluciones_tienda") }
       ] : tableroDeTienda ? blkTienda(ft) : [
         /* La llegada se separa por taller y por tienda: cada paquete viene por
@@ -5288,7 +5400,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         { n: nf(avisarMios.filter(p => !esRelojero(p.taller) && !["francisco", "rosa"].includes(p.taller))), txt: "Cotizaciones listas sin taller: dar precio al cliente", color: "amarillo", g: 2, go: irP("avisar", { avisarTaller: "otro" }) },
         ...TIENDAS.map(td => ({ n: nf(porAvisar.filter(p => p.tiendaId === td.id && p.taller === "francisco")), txt: "Joyería de Francisco pendiente de autorizar · " + td.nombre, color: "amarillo", g: 2, fila: "francisco", go: () => this.setState({ pantalla: "lista", filtroEstatus: "cotizado", filtroTienda: td.id, filtroTaller: "francisco", busqueda: "" }) })),
         { n: nf(porEntregarQuezada), txt: "Relojes autorizados: entregar al relojero", color: "naranja", g: 2, fila: "reloj", go: irP("quezada_entregar") },
-        { n: nf(porQuezada), txt: "Lo tienen los relojeros reparando, esperando recibir", color: "crema2", g: 2, fila: "reloj", go: irP("quezada") },
+        { n: nf(porQuezada), txt: "Lo tiene el relojero reparando, esperando recibir", color: "crema2", g: 2, fila: "reloj", go: irP("quezada") },
         { n: "", txt: "Bitácora relojes", grande: true, esquina: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).length, 0), color: "crema", g: 2, fila: "reloj", go: irP("bitacora_relojes") },
         { n: nf(porFrancisco), txt: "Con Francisco, por recibir", color: "verde", g: 2, fila: "francisco", go: irP("francisco") },
         { n: nf(porRosa), txt: "Listos por recibir de Taller Rosa", color: "verde", g: 2, fila: "rosa", go: irP("rosa_recibir") },
@@ -5297,7 +5409,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         { n: cuentaPropia("listo"), txt: "Listos y el cliente no sabe", color: "naranja", g: 4, go: irLista("listo", "t1") },
         { n: cuentaAvisadoPropia(), txt: "Listos y avisados que no han pasado a recoger", color: "crema", g: 4, go: irLista("avisado", "t1") },
         { n: porLlamar.length, txt: "Llamar hoy: avisados 7 días o más", color: "crema", g: 4, go: irP("llamadas") },
-        { n: cuentaEstancadoPropia(), txt: "Avisados varias veces y siguen sin pasar", color: "rojo", g: 4, go: irLista("avisado", "t1") },
+        { n: cuentaEstancadoPropia(), txt: "Avisados varias veces y siguen sin pasar", color: "rojo", g: 4, go: irLista("estancado", "t1") },
         { n: nf(porDevolver), txt: "No autorizadas, por regresar sin reparar", color: "rojo", g: 5, go: irP("devoluciones") },
         /* La líder mira, no mueve el proceso de la tienda: a ella la lleva a la
            lista, a la empleada a la pantalla donde sí entrega la pieza. */
@@ -5356,7 +5468,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       filtroTienda: s.filtroTienda, setFiltroTienda: e => this.setState({ filtroTienda: e.target.value }),
       filtroEstatus: s.filtroEstatus, setFiltroEstatus: e => this.setState({ filtroEstatus: e.target.value }),
       opcionesTienda: [{ v: "todas", t: "Todas las tiendas" }].concat(tiendasVis.map(t => ({ v: t.id, t: t.nombre }))),
-      opcionesEstatus: [{ v: "activos", t: "Solo activos" }, { v: "todos", t: "Todos los estatus" }, { v: "parados", t: "Parados 15 días o más" }].concat(ESTATUS_LISTA),
+      opcionesEstatus: [{ v: "activos", t: "Solo activos" }, { v: "todos", t: "Todos los estatus" }, { v: "parados", t: "Parados 15 días o más" }, { v: "estancado", t: "Avisados varias veces y siguen sin pasar" }].concat(ESTATUS_LISTA),
       botonesTaller: [{ v: "todos", t: "Todos" }, { v: "francisco", t: "Francisco" }, { v: "rosa", t: "Rosa" }, { v: "reloj", t: "Quezada" }, { v: "enrique", t: "Enrique" }].map(o => ({
         label: o.t, bg: s.filtroTaller === o.v ? "#000" : "#fff", fg: s.filtroTaller === o.v ? "#fff" : "#000",
         ...(() => {
