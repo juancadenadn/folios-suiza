@@ -20,6 +20,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
 @keyframes parpadeoRelojes { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@keyframes caerNieve { 0% { transform: translateY(-5vh); } 100% { transform: translateY(110vh) translateX(28px); } }
+.nieve { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+.nieve span { position:absolute; top:-12px; border-radius:50%; background:#fff; animation: caerNieve linear infinite; }
+@media (prefers-reduced-motion: reduce) { .nieve { display:none; } }
 .banner-relojes { animation: parpadeoRelojes 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .banner-relojes { animation: none; } }
 @keyframes parpadeoListos { 0%, 100% { background-color: #ffedd5; } 50% { background-color: #fed7aa; } }
@@ -85,12 +89,14 @@
 </sc-if>
 
 <sc-if value="{{ noSesion }}" hint-placeholder-val="{{ true }}">
-  <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:#f4f4f4;">
-    <div style="width:100%; max-width:430px; background:#fff; border-radius:26px; box-shadow:0 20px 56px rgba(0,0,0,0.13); overflow:hidden;">
+  <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; position:relative; overflow:hidden; background:linear-gradient(160deg, #0f3d24 0%, #14532d 45%, #7f1d1d 100%);">
+    <div class="nieve" aria-hidden="true"><span style="left:41%; width:4px; height:4px; opacity:0.5; animation-duration:15s; animation-delay:-1s;"></span><span style="left:68%; width:3px; height:3px; opacity:0.5; animation-duration:14s; animation-delay:-18s;"></span><span style="left:64%; width:4px; height:4px; opacity:0.7; animation-duration:9s; animation-delay:-2s;"></span><span style="left:53%; width:3px; height:3px; opacity:0.85; animation-duration:12s; animation-delay:-2s;"></span><span style="left:54%; width:3px; height:3px; opacity:0.5; animation-duration:18s; animation-delay:-3s;"></span><span style="left:80%; width:3px; height:3px; opacity:0.7; animation-duration:18s; animation-delay:-18s;"></span><span style="left:6%; width:4px; height:4px; opacity:0.5; animation-duration:9s; animation-delay:-17s;"></span><span style="left:37%; width:6px; height:6px; opacity:0.5; animation-duration:11s; animation-delay:-17s;"></span><span style="left:73%; width:5px; height:5px; opacity:0.5; animation-duration:17s; animation-delay:-5s;"></span><span style="left:74%; width:4px; height:4px; opacity:0.85; animation-duration:14s; animation-delay:-3s;"></span><span style="left:91%; width:3px; height:3px; opacity:0.85; animation-duration:18s; animation-delay:-1s;"></span><span style="left:26%; width:6px; height:6px; opacity:0.7; animation-duration:17s; animation-delay:-13s;"></span><span style="left:59%; width:6px; height:6px; opacity:0.5; animation-duration:14s; animation-delay:-9s;"></span><span style="left:23%; width:4px; height:4px; opacity:0.7; animation-duration:10s; animation-delay:-18s;"></span><span style="left:67%; width:6px; height:6px; opacity:0.7; animation-duration:14s; animation-delay:-14s;"></span><span style="left:77%; width:3px; height:3px; opacity:0.7; animation-duration:10s; animation-delay:-16s;"></span><span style="left:21%; width:5px; height:5px; opacity:0.7; animation-duration:11s; animation-delay:-15s;"></span><span style="left:5%; width:3px; height:3px; opacity:0.7; animation-duration:17s; animation-delay:-18s;"></span><span style="left:43%; width:5px; height:5px; opacity:0.85; animation-duration:18s; animation-delay:-15s;"></span><span style="left:58%; width:3px; height:3px; opacity:0.7; animation-duration:10s; animation-delay:-8s;"></span><span style="left:89%; width:3px; height:3px; opacity:0.85; animation-duration:9s; animation-delay:-9s;"></span><span style="left:73%; width:6px; height:6px; opacity:0.85; animation-duration:13s; animation-delay:-12s;"></span></div>
+    <div style="position:relative; z-index:1; width:100%; max-width:430px; background:#fff; border-radius:26px; box-shadow:0 20px 56px rgba(0,0,0,0.35); overflow:hidden;">
+      <div style="height:14px; background:repeating-linear-gradient(-45deg, #b91c1c 0 14px, #fff 14px 28px, #15803d 28px 42px, #fff 42px 56px);"></div>
       <div style="padding:32px 30px 26px; background:#fafafa; border-bottom:1px solid #eee;">
         <div style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase; color:#888;">{{ fechaLogin }}</div>
         <div style="font-size:32px; font-weight:700; letter-spacing:-0.025em; color:#000; margin-top:9px; line-height:1.1;">{{ saludoLogin }}</div>
-        <div style="font-size:14.5px; color:#555; margin-top:7px; line-height:1.5;">Folios de reparación</div>
+        <div style="font-size:14.5px; color:#555; margin-top:7px; line-height:1.5;">Folios de reparación 🎄</div>
       </div>
       <div style="padding:26px 28px 30px;">
         <div style="font-size:14.5px; color:#444; line-height:1.5; margin-bottom:20px;">Entra con tu usuario para ver los pendientes de tu tienda.</div>
@@ -846,7 +852,7 @@
   <sc-if value="{{ esQuezadaEntregar }}" hint-placeholder-val="{{ false }}">
     <div data-m="pad" style="padding:24px 20px 60px; max-width:1000px; margin:0 auto;">
       <div style="font-size:22px; font-weight:700;">Entregar al relojero</div>
-      <div style="font-size:13px; color:#555; margin:4px 0 18px;">Relojes autorizados por el cliente que hay que llevarle a su relojero. Escoge a cuál relojero le llevas.</div>
+      <div style="font-size:13px; color:#555; margin:4px 0 18px;">Relojes autorizados por el cliente que hay que llevarle a su relojero, separados por color. Los botones filtran por relojero.</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:22px;">
         <sc-for list="{{ entBotones }}" as="b" hint-placeholder-count="2">
           <button type="button" onClick="{{ b.go }}" style="border:2px solid #000; background:{{ b.bg }}; color:{{ b.fg }}; padding:12px 22px; min-height:48px; font-size:15px; font-weight:700; letter-spacing:0.02em; cursor:pointer;" style-hover="opacity:0.8;">{{ b.label }}</button>
@@ -4566,7 +4572,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
     const porEnterar = [];
     visibles.forEach(f => {
       if (f.fase === "baja" || f.fase === "entregado") return;
-      const pzs = f.piezas.filter(p => !p.enterada && p.taller === "francisco" && p.directo && (p.estatus === "autorizado" || p.estatus === "esperando_costo"));
+      const pzs = f.piezas.filter(p => !p.enterada && p.taller === "francisco" && p.directo && (p.estatus === "autorizado" || p.estatus === "taller"));
       if (!pzs.length) return;
       const n = pzs.length;
       const ids = pzs.map(p => p.id);
@@ -4978,7 +4984,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
     const tiendaBanner = soyLider ? ft : ((ses || {}).tienda);
     const relojesAvisarBanner = tiendaBanner && tiendaBanner !== "t1" ? porAvisar.filter(p => p.tiendaId === tiendaBanner && enGrupo(p.taller, "reloj")) : [];
     /* Folios listos que el cliente todavía no sabe, de la tienda que se está viendo. */
-    const entSel = s.entRel === "enrique" || s.entRel === "reloj" ? s.entRel : (porEntregarQuezada.some(p => p.relojeroKey === "reloj") || !porEntregarQuezada.some(p => p.relojeroKey === "enrique") ? "reloj" : "enrique");
+    const entSel = s.entRel === "enrique" || s.entRel === "reloj" ? s.entRel : "todos";
     const listosBanner = visibles.filter(f => this.estatusLista(f) === "listo" && (!tiendaBanner || f.tienda === tiendaBanner));
     /* Llamar hoy: clientes avisados que llevan 7 días o más sin pasar a recoger,
        contados desde el primer aviso. El más viejo arriba. */
@@ -5066,6 +5072,9 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       const abiertos = fs.filter(f => f.fase !== "entregado");
       const cnt = k => fs.filter(f => this.estatusLista(f) === k).length;
       const pz = (arr, fn) => arr.filter(f => f.piezas.some(fn)).length;
+      /* Mismo criterio que la bitácora de Taller Rosa: folios visibles con piezas que la bitácora sí muestra. */
+      const rosaP = p => p.taller === "rosa" && ["esperando_costo", "cotizado", "autorizado", "taller"].indexOf(p.estatus) >= 0;
+      const rosaFoliosN = visibles.filter(f => f.fase !== "baja" && f.fase !== "entregado" && f.piezas.some(rosaP)).length;
       const traslado = t => fs.filter(f => f.fase === "pendiente_salida" && f.piezas.some(p => enGrupo(p.taller, t))).length;
       const regreso = t => fs.filter(f => (f.fase === "listo_regreso" && this.vivas(f).some(p => enGrupo(p.taller, t))) || f.piezas.some(p => enGrupo(p.taller, t) && noAutPorRecibir(f, p))).length;
       /* Lo que ya se está trabajando y todavía no sale de Revolución: avisa desde
@@ -5079,10 +5088,10 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         { n: pz(abiertos, p => p.taller === "rosa" && p.estatus === "esperando_costo" && !p.salidaRosa), txt: "Por trasladar con Rosa", color: "verde", g: 1, go: irT("salida", { saltoSalida: "rosa" }) },
         { n: pz(abiertos, p => p.taller === "rosa" && p.estatus === "esperando_costo" && p.salidaRosa), txt: "Piezas de Rosa por cotizar", color: "amarillo", g: 2, go: irT("cotizar_rosa") },
         { n: pz(abiertos, p => p.tipo === "Relojería" && p.costoEnviado && p.estatus === "esperando_costo"), espera: pz(abiertos.filter(f => f.fase !== "pendiente_salida" && f.fase !== "traslado"), p => p.tipo === "Relojería" && !p.costoEnviado && p.estatus === "esperando_costo"), txt: "Relojes con costo: pon el precio público", color: "amarillo", g: 2, go: irT("precio_publico") },
-        { n: pz(abiertos.filter(f => f.fase === "proceso" || f.fase === "recibido"), p => p.estatus === "cotizado"), txt: "Cotizaciones listas: dar precio al cliente", pre: pz(abiertos, p => p.directo && !p.enterada && p.taller === "francisco" && (p.estatus === "autorizado" || p.estatus === "esperando_costo")), color: "amarillo", g: 2, go: irT("avisar") },
+        { n: pz(abiertos.filter(f => f.fase === "proceso" || f.fase === "recibido"), p => p.estatus === "cotizado"), txt: "Cotizaciones listas: dar precio al cliente", pre: pz(abiertos, p => p.directo && !p.enterada && p.taller === "francisco" && (p.estatus === "autorizado" || p.estatus === "taller")), color: "amarillo", g: 2, go: irT("avisar") },
         { n: this.relojesFuera(td).length, txt: "Mis relojes fuera de tienda: dónde va cada uno", color: "crema2", g: 2, go: irT("relojes_tienda") },
         { n: pz(abiertos, p => (p.estatus === "autorizado" && p.taller === "rosa") || this.pendRosa(p)), txt: "Listos por recibir de Taller Rosa", color: "verde", g: 3, go: irT("rosa_recibir") },
-        { n: "", txt: "Bitácora Taller Rosa", grande: true, esquina: pz(abiertos, p => p.taller === "rosa"), color: "crema", g: 3, go: irT("bitacora_rosa") },
+        { n: "", txt: "Bitácora Taller Rosa", grande: true, esquina: rosaFoliosN, color: "crema", g: 3, go: irT("bitacora_rosa") },
         { n: regreso("francisco"), trabajando: td === "t1" ? 0 : trabajando("francisco"), txt: "Vienen de Francisco: por recibir en tienda", color: "verde", g: 3, go: irT("recibir_repara") },
         { n: regreso("reloj"), trabajando: td === "t1" ? 0 : trabajando("reloj"), txt: "Vienen de relojeros: por recibir en tienda", color: "verde", g: 3, go: irT("recibir_repara") },
         { n: cnt("listo"), txt: "Listos y el cliente no sabe", color: "naranja", g: 4, go: irL("listo") },
@@ -5338,8 +5347,8 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       }).filter(r => r.n !== "0"),
       porQuezadaTienda: tiendasVis.map(td => ({ tienda: td.nombre, n: String(porQuezada.filter(p => p.tiendaId === td.id).length), piezas: porQuezada.filter(p => p.tiendaId === td.id), vacio: porQuezada.filter(p => p.tiendaId === td.id).length === 0 })).filter(g => !g.vacio),
       sinQuezada: porQuezada.length === 0,
-      entBotones: ["reloj", "enrique"].map(k => { const n = porEntregarQuezada.filter(p => p.relojeroKey === k).length; const on = entSel === k; return { label: TALLER_TXT[k] + " · " + n + (n === 1 ? " pieza" : " piezas"), bg: on ? RELOJERO_COLOR[k][0] : "#fff", fg: on ? RELOJERO_COLOR[k][1] : RELOJERO_COLOR[k][0], go: () => this.setState({ entRel: k }) }; }),
-      porEntregarRelojero: [entSel].map(k => { const ps = porEntregarQuezada.filter(p => p.relojeroKey === k); return { nombre: TALLER_TXT[k], n: String(ps.length), pal: ps.length === 1 ? "pieza" : "piezas", bg: RELOJERO_COLOR[k][0], fg: RELOJERO_COLOR[k][1], piezas: ps }; }).filter(g => g.piezas.length),
+      entBotones: [{ label: "Todos · " + porEntregarQuezada.length + (porEntregarQuezada.length === 1 ? " pieza" : " piezas"), bg: entSel === "todos" ? "#000" : "#fff", fg: entSel === "todos" ? "#fff" : "#000", go: () => this.setState({ entRel: "todos" }) }].concat(["reloj", "enrique"].map(k => { const n = porEntregarQuezada.filter(p => p.relojeroKey === k).length; const on = entSel === k; return { label: TALLER_TXT[k] + " · " + n + (n === 1 ? " pieza" : " piezas"), bg: on ? RELOJERO_COLOR[k][0] : "#fff", fg: on ? RELOJERO_COLOR[k][1] : RELOJERO_COLOR[k][0], go: () => this.setState({ entRel: k }) }; })),
+      porEntregarRelojero: (entSel === "todos" ? ["reloj", "enrique"] : [entSel]).map(k => { const ps = porEntregarQuezada.filter(p => p.relojeroKey === k); return { nombre: TALLER_TXT[k], n: String(ps.length), pal: ps.length === 1 ? "pieza" : "piezas", bg: RELOJERO_COLOR[k][0], fg: RELOJERO_COLOR[k][1], piezas: ps }; }).filter(g => g.piezas.length),
       porEntregarQuezada, esQuezadaEntregar: s.pantalla === "quezada_entregar" && this.verTodo(), sinEntregarQuezada: porEntregarQuezada.length === 0, hayEntregarQuezada: porEntregarQuezada.length > 0, nEntregarQuezada: String(porEntregarQuezada.length),
       esRosaRecibir: s.pantalla === "rosa_recibir",
       hayHechurasRosa: (s.hechuras || []).some(f => f.fase === "hechura" && f.hEtapa === "trabajando" && tiendasVis.some(td => td.id === f.tienda)),
@@ -5376,7 +5385,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         { n: nf(porPrecioPublico), espera: esperaCosto.length, txt: "Relojes con costo: pon el precio público", color: "amarillo", g: 2, go: irP("precio_publico") },
         { n: nf(porAvisar), txt: "Cotizaciones listas: dar precio al cliente", pre: nf(enterarMios), color: "amarillo", g: 2, go: irP("avisar", { avisarTaller: "" }) },
         ...(tOp && tOp !== "t1" ? [{ n: this.relojesFuera(tOp).length, txt: "Mis relojes fuera de tienda: dónde va cada uno", color: "crema2", g: 2, go: irP("relojes_tienda") }] : []),
-        ...(tOp && tOp !== "t1" ? [{ n: "", txt: "Bitácora Taller Rosa", grande: true, esquina: visibles.filter(f => f.fase !== "entregado" && f.fase !== "baja").reduce((n, f) => n + (f.piezas || []).filter(p => p.taller === "rosa").length, 0), color: "crema", g: 2, go: irP("bitacora_rosa") }] : []),
+        ...(tOp && tOp !== "t1" ? [{ n: "", txt: "Bitácora Taller Rosa", grande: true, esquina: rosaFoliosN, color: "crema", g: 2, go: irP("bitacora_rosa") }] : []),
         { n: nf(porRosa), txt: "Listos por recibir de Taller Rosa", color: "verde", g: 3, go: irP("rosa_recibir") },
         { n: reparaPorTaller("francisco"), txt: "Vienen de Francisco: por recibir en tienda", color: "verde", g: 3, go: irP("recibir_repara") },
         { n: reparaPorTaller("reloj"), txt: "Vienen de relojeros: por recibir en tienda", color: "verde", g: 3, go: irP("recibir_repara") },
@@ -5408,7 +5417,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         { n: "", txt: "Bitácora relojes", grande: true, esquina: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).length, 0), color: "crema", g: 2, fila: "reloj", go: irP("bitacora_relojes") },
         { n: nf(porFrancisco), txt: "Con Francisco, por recibir", color: "verde", g: 2, fila: "francisco", go: irP("francisco") },
         { n: nf(porRosa), txt: "Listos por recibir de Taller Rosa", color: "verde", g: 2, fila: "rosa", go: irP("rosa_recibir") },
-        { n: "", txt: "Bitácora Taller Rosa", grande: true, esquina: this.state.folios.filter(f => f.fase !== "entregado" && f.fase !== "baja").reduce((n, f) => n + (f.piezas || []).filter(p => p.taller === "rosa").length, 0), color: "crema", g: 2, fila: "rosa", go: irP("bitacora_rosa") },
+        { n: "", txt: "Bitácora Taller Rosa", grande: true, esquina: rosaFoliosN, color: "crema", g: 2, fila: "rosa", go: irP("bitacora_rosa") },
         { n: nf(porTrasladoFinal), txt: "Listas por trasladar a su tienda", color: "verde", g: 3, go: irP("traslado_final") },
         { n: cuentaPropia("listo"), txt: "Listos y el cliente no sabe", color: "naranja", g: 4, go: irLista("listo", "t1") },
         { n: cuentaAvisadoPropia(), txt: "Listos y avisados que no han pasado a recoger", color: "crema", g: 4, go: irLista("avisado", "t1") },
