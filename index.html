@@ -3442,11 +3442,19 @@ class Component extends DCLogic {
      $0 como si estuviera lista, para que siga el camino normal (traslado si es
      de otra tienda, "listos y el cliente no sabe", aviso y entrega). */
   marcarNoReparable(f, p) {
-    const mot = window.prompt("“" + p.desc + "” no se puede reparar.\n\nSe cierra en $0 y pasa a listas para avisar al cliente que pase por ella.\n\n¿Por qué no se puede? (lo lee la tienda al avisar)", p.obsCot || "");
+    const conRelojero = !!p.relojeroTaller;
+    const mot = window.prompt(conRelojero
+      ? "“" + p.desc + "” no se puede reparar.\n\nSe queda marcada aquí, con el relojero. Cuando la regrese se recibe como no reparada y pasa a avisar al cliente.\n\n¿Por qué no se puede? (lo lee la tienda al avisar)"
+      : "“" + p.desc + "” no se puede reparar.\n\nSe cierra en $0 y pasa a listas para avisar al cliente que pase por ella.\n\n¿Por qué no se puede? (lo lee la tienda al avisar)", p.obsCot || "");
     if (mot === null) return;
     const m = mot.trim();
-    this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { estatus: "reparado", sinReparacion: true, relojeroTaller: false, costo: 0, precio: 0, obsCot: m || x.obsCot || "" }),
-      "Pieza “" + p.desc + "”: el taller dice que NO se puede reparar" + (m ? " (" + m + ")" : "") + ". Se cierra en $0, se regresa al cliente sin cobrar.");
+    if (conRelojero) {
+      this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { sinReparacion: true, obsCot: m || x.obsCot || "" }),
+        "Pieza “" + p.desc + "”: el relojero dice que NO se puede reparar" + (m ? " (" + m + ")" : "") + ". Viene de vuelta sin reparar; se recibe así.");
+    } else {
+      this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { estatus: "reparado", sinReparacion: true, relojeroTaller: false, costo: 0, precio: 0, obsCot: m || x.obsCot || "" }),
+        "Pieza “" + p.desc + "”: el taller dice que NO se puede reparar" + (m ? " (" + m + ")" : "") + ". Se cierra en $0, se regresa al cliente sin cobrar.");
+    }
     this.setState(st => { const dc = Object.assign({}, st.draftCot); delete dc[p.id]; return { draftCot: dc }; });
   }
   vivas(f) { return f.piezas.filter(p => p.estatus !== "rechazado"); }
@@ -3560,7 +3568,7 @@ class Component extends DCLogic {
       motivoTxt: this.parado(f) ? this.motivoParado(f) : "",
       sinReparar: this.cuentaSinReparar(f) > 0,
       sinRepararTxt: this.txtSinReparar(f),
-      noTuvo: this.activo(f) && f.piezas.some(p => p.sinReparacion),
+      noTuvo: this.activo(f) && f.piezas.some(p => p.sinReparacion && !p.relojeroTaller),
       noTuvoTxt: this.txtNoTuvo(f),
       yaRegresada: this.activo(f) && this.yaRegresadas(f).length > 0,
       yaRegresadaTxt: this.txtYaRegresadas(f),
@@ -3600,9 +3608,12 @@ class Component extends DCLogic {
     if (!tid || (tid === "t1" && !conRevo)) return out;
     const revo = tid === "t1";
     this.state.folios.forEach(f => {
-      if (f.tienda !== tid || ["baja", "entregado", "pendiente_salida", "en_tienda", "avisado"].includes(f.fase)) return;
+      if (f.tienda !== tid || ["baja", "entregado", "pendiente_salida"].includes(f.fase)) return;
+      const enTienda = ["en_tienda", "avisado"].includes(f.fase);
       f.piezas.forEach(p => {
         if (p.tipo !== "Relojería" || p.entregadaCliente) return;
+        /* Listos en tienda que el cliente todavía no recoge: solo en la bitácora, para tener noción. */
+        if (enTienda) { if (conRevo && p.estatus === "reparado") out.push({ f, p, k: p.sinReparacion ? 13 : 12 }); return; }
         let k = null;
         if (f.fase === "traslado") k = 0;
         else if (p.estatus === "esperando_costo") k = p.costoEnviado ? 2 : 1;
@@ -3612,7 +3623,7 @@ class Component extends DCLogic {
         else if (p.estatus === "reparado") k = p.sinReparacion ? (f.fase === "listo_regreso" ? 11 : 10) : (f.fase === "listo_regreso" ? 7 : 6);
         else if (p.estatus === "rechazado" && !p.recibidaTienda) k = p.devuelta ? 9 : 8;
         /* En Revolución no hay traslado: el reloj sale de la bitácora al quedar reparado o regresado. */
-        if (revo && (k === 0 || k === 2 || k >= 6)) k = k === 2 ? 1 : null;
+        if (revo && (k === 0 || k === 2 || (k >= 6 && k <= 11))) k = k === 2 ? 1 : null;
         if (k !== null) out.push({ f, p, k });
       });
     });
@@ -3633,7 +3644,9 @@ class Component extends DCLogic {
       ["No autorizó: en Revolución, por regresar", "#fee2e2", "#7f1d1d"],
       ["No autorizó: en camino a la tienda", "#b91c1c", "#fff"],
       ["No se puede reparar: en Revolución, falta traslado", "#fee2e2", "#7f1d1d"],
-      ["No se puede reparar: en camino a la tienda", "#b91c1c", "#fff"]
+      ["No se puede reparar: en camino a la tienda", "#b91c1c", "#fff"],
+      ["Listo: el cliente no ha venido por él", "#15803d", "#fff"],
+      ["No se puede reparar: el cliente no ha venido por él", "#b91c1c", "#fff"]
     ];
     const o = [], m = {};
     this.relojesFuera(tid, desdeRevo).sort((a, b) => a.k - b.k).forEach(({ f, p, k }) => {
@@ -3642,7 +3655,9 @@ class Component extends DCLogic {
         relojero: TALLER_TXT[p.taller] || "", relBarBg: p.taller === "enrique" ? "#15803d" : "#6d28d9", relojeroBg: (RELOJERO_COLOR[p.taller] || ["#555", "#fff"])[0], relojeroFg: (RELOJERO_COLOR[p.taller] || ["#555", "#fff"])[1],
         desc: p.desc + (p.marca ? " · " + p.marca : ""),
         montoTxt: k === 2 && p.costo != null ? "Costo " + dinero(p.costo) : (k >= 3 && k < 10 && p.precio != null ? "Público " + dinero(p.precio) : ""),
-        ...(k === 1 && p.relojeroTaller
+        ...(p.sinReparacion && p.relojeroTaller
+          ? { estadoTxt: "No se puede reparar: viene de vuelta del relojero", estBg: "#b91c1c", estFg: "#fff" }
+          : k === 1 && p.relojeroTaller
           ? { estadoTxt: "Lo tiene el relojero en su taller para pasar costo", estBg: p.taller === "enrique" ? "#15803d" : "#6d28d9", estFg: "#fff" }
           : { estadoTxt: ETAPAS[k][0], estBg: ETAPAS[k][1], estFg: ETAPAS[k][2] })
       });
@@ -3940,7 +3955,7 @@ class Component extends DCLogic {
       const oscuro = P_OSCURO[p.estatus];
       return {
         num: String(i + 1), desc: p.desc,
-        estatus: p.sinReparacion ? "No se puede reparar · $0" : p.directo && p.estatus === "esperando_costo" ? "Autorizado de entrada" : (P_TXT[p.estatus] || p.estatus),
+        estatus: p.sinReparacion ? (p.relojeroTaller ? "No se puede reparar · viene del relojero" : "No se puede reparar · $0") : p.directo && p.estatus === "esperando_costo" ? "Autorizado de entrada" : (P_TXT[p.estatus] || p.estatus),
         headBg: oscuro ? "#000" : "#fff", headFg: oscuro ? "#fff" : "#000",
         puedeEditar: soloLider,
         falta: p.directo && (p.costo == null || p.precio == null)
@@ -4135,7 +4150,7 @@ class Component extends DCLogic {
       paradoTxt: "Lleva " + this.diasSinMover(f) + " días sin movimiento. " + this.motivoParado(f),
       sinReparar: this.cuentaSinReparar(f) > 0,
       sinRepararTxt: this.txtSinReparar(f) + " Hay que regresárselo al cliente. Dile al llamarle.",
-      noTuvo: this.activo(f) && f.piezas.some(p => p.sinReparacion),
+      noTuvo: this.activo(f) && f.piezas.some(p => p.sinReparacion && !p.relojeroTaller),
       noTuvoTxt: this.txtNoTuvo(f) + " No se cobra. Dile al llamarle.",
       yaRegresada: this.activo(f) && this.yaRegresadas(f).length > 0,
       yaRegresadaTxt: this.txtYaRegresadas(f),
@@ -4459,7 +4474,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
             ? this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { relojeroTaller: false }), "Pieza “" + p.desc + "”: el relojero la regresó de su taller.")
             : this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { relojeroTaller: true }), "Pieza “" + p.desc + "”: el relojero se la llevó a su taller para revisarla y pasar costo."),
           llevoRelojero: () => this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { relojeroTaller: true }), "Pieza “" + p.desc + "”: el relojero se la llevó a su taller para revisarla y pasar costo."),
-          regresoRelojero: () => this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { relojeroTaller: false }), "Pieza “" + p.desc + "”: el relojero la regresó de su taller."),
+          regresoRelojero: () => this.cambiaPieza(f.id, p.id, x => x.sinReparacion ? Object.assign({}, x, { relojeroTaller: false, estatus: "reparado", costo: 0, precio: 0 }) : Object.assign({}, x, { relojeroTaller: false }), p.sinReparacion ? "Pieza “" + p.desc + "”: llegó del relojero sin reparar. Lista para avisar al cliente." : "Pieza “" + p.desc + "”: el relojero la regresó de su taller."),
           directoTxt: p.directo ? "Autorizado de entrada · el cliente no pidió cotización" : "",
           botonTxt: p.tipo === "Relojería" && f.tienda !== "t1" ? "Guardar costo y enviar a la tienda" : (p.directo ? "Guardar y entregar al taller" : "Guardar y cotizar"),
           listo: p.tipo === "Relojería" && f.tienda !== "t1" ? costo !== "" : costo !== "" && precio !== "",
