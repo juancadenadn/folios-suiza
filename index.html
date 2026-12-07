@@ -3441,6 +3441,29 @@ class Component extends DCLogic {
   /* El taller dice que no tiene arreglo: no hay nada que cotizar. Se cierra en
      $0 como si estuviera lista, para que siga el camino normal (traslado si es
      de otra tienda, "listos y el cliente no sabe", aviso y entrega). */
+  /* Un solo borrador de costo y precio por pieza (draftP): la vista del folio y la lista de Cotizar leen y escriben lo mismo. */
+  borradorP(st, pid, vals) { return Object.assign({}, st.draftP, { [pid]: Object.assign({}, st.draftP[pid], vals) }); }
+  sinBorradorCot(st, pid) { const dc = Object.assign({}, st.draftCot); delete dc[pid]; return dc; }
+  /* El mismo paso que el botón de Cotizar: lo usan la lista y el folio, así hacen exactamente lo mismo. */
+  guardarCotizacion(f, p, costo, precio, com) {
+    const soloCosto = p.tipo === "Relojería" && f.tienda !== "t1";
+    if (soloCosto) {
+      if (costo === "") return;
+      this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { costo: Number(costo), costoEnviado: true, obsCot: com.trim(), relojeroTaller: false }),
+        "Pieza “" + p.desc + "”: el relojero dio costo " + dinero(Number(costo)) + ". Enviado a su tienda para que pongan el precio público.");
+      { const cm = com.trim(); if (cm && cm !== (p.obsCot || "").trim()) this.actualiza(f.id, y => this.registrar(y, "Comentario al cotizar “" + p.desc + "”: " + cm, this.yo())); }
+      this.setState(st => ({ draftCot: this.sinBorradorCot(st, p.id), draftP: this.borradorP(st, p.id, { costo: String(Number(costo)) }) }));
+      return;
+    }
+    if (costo === "" || precio === "") return;
+    const est = p.directo ? (p.estatus === "esperando_costo" ? "autorizado" : p.estatus) : "cotizado";
+    this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { costo: Number(costo), precio: Number(precio), estatus: est, obsCot: com.trim(), relojeroTaller: false }),
+      p.directo
+        ? "Pieza “" + p.desc + "”: autorizada de entrada en " + dinero(Number(precio)) + " (costo " + dinero(Number(costo)) + "). Va directo al taller, sin cotizar."
+        : "Pieza “" + p.desc + "”: cotizada en " + dinero(Number(precio)) + " (costo " + dinero(Number(costo)) + "). La tienda ya puede avisar al cliente.");
+    { const cm = com.trim(); if (cm && cm !== (p.obsCot || "").trim()) this.actualiza(f.id, y => this.registrar(y, "Comentario al cotizar “" + p.desc + "”: " + cm, this.yo())); }
+    this.setState(st => ({ draftCot: this.sinBorradorCot(st, p.id), draftP: this.borradorP(st, p.id, { costo: String(Number(costo)), precio: String(Number(precio)) }) }));
+  }
   marcarNoReparable(f, p) {
     const conRelojero = !!p.relojeroTaller;
     const mot = window.prompt(conRelojero
@@ -3938,6 +3961,7 @@ class Component extends DCLogic {
         if (p.estatus === "autorizado" && p.taller === "francisco") paso("Francisco la entregó", "reparado", "reparada y de vuelta en Revolución.", true);
         if (p.estatus === "taller") paso("Taller la entregó", "reparado", "reparada y de vuelta en tienda.", true);
         if (p.estatus === "rechazado") paso("Reabrir cotización", "cotizado", "se reabre la cotización.", false);
+        if (p.estatus === "esperando_costo" && (f.fase === "proceso" || f.fase === "recibido") && p.taller !== "rosa" && !(p.tipo === "Relojería" && f.tienda !== "t1" && p.costoEnviado)) acc.push({ label: p.tipo === "Relojería" && f.tienda !== "t1" ? "Guardar costo del relojero" : "Guardar costo y precio", bg: "#000", fg: "#fff", run: () => this.guardarCotizacion(f, p, (d.costo === undefined ? (p.costo == null ? "" : String(p.costo)) : d.costo), (d.precio === undefined ? (p.precio == null ? "" : String(p.precio)) : d.precio), p.obsCot || "") });
         if (p.estatus === "esperando_costo" || p.estatus === "cotizado") acc.push({ label: "No se puede reparar", bg: "#fff", fg: "#b91c1c", run: () => this.marcarNoReparable(f, p) });
         if (soloLider && p.sinReparacion && p.estatus === "reparado") acc.push({ label: "Sí tiene reparación: regresar a cotizar", bg: "#fff", fg: "#000", run: () => this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { estatus: "esperando_costo", sinReparacion: false, costo: null, precio: null }), "Pieza “" + p.desc + "”: siempre sí tiene reparación, regresa a cotizar.") });
         if (soloLider && !p.directo && (p.estatus === "esperando_costo" || p.estatus === "cotizado")) marcaDir("Autorizado de entrada", true, "el cliente autorizó sin pedir cotización.", false);
@@ -4443,11 +4467,11 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         if (p.taller === "rosa" && f.tienda !== "t1") return;
         if (p.taller === "rosa" && !p.salidaRosa) return;
         if (p.tipo === "Relojería" && f.tienda !== "t1" && p.costoEnviado) return;
-        const d = s.draftCot[p.id] || {};
-        const costo = d.costo === undefined ? (p.costo == null ? "" : String(p.costo)) : d.costo;
-        const precio = d.precio === undefined ? (p.precio == null ? "" : String(p.precio)) : d.precio;
+        const d = s.draftCot[p.id] || {}; const dP = s.draftP[p.id] || {};
+        const costo = dP.costo === undefined ? (p.costo == null ? "" : String(p.costo)) : dP.costo;
+        const precio = dP.precio === undefined ? (p.precio == null ? "" : String(p.precio)) : dP.precio;
         const com = d.com === undefined ? (p.obsCot || "") : d.com;
-        const setD = k => e => { const val = e.target.value; this.setState(st => ({ draftCot: Object.assign({}, st.draftCot, { [p.id]: Object.assign({}, st.draftCot[p.id], { [k]: val }) }) })); };
+        const setD = k => e => { const val = e.target.value; this.setState(st => (k === "com" ? { draftCot: Object.assign({}, st.draftCot, { [p.id]: Object.assign({}, st.draftCot[p.id], { [k]: val }) }) } : { draftP: this.borradorP(st, p.id, { [k]: val }) })); };
         porCotizar.push({
           folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, tipo: p.tipo, taller: p.taller, tiendaId: f.tienda,
           tienda: (TIENDAS.find(t => t.id === f.tienda) || {}).corto || "—",
@@ -4463,7 +4487,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
           guardarCosto: () => {
             const c = costo.trim(); if (c === "" || isNaN(Number(c))) return;
             this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { costo: Number(c), relojeroTaller: false }), "Pieza “" + p.desc + "”: se guardó el costo " + dinero(Number(c)) + ". Falta el precio público.");
-            this.setState(st => { const dc = Object.assign({}, st.draftCot); if (dc[p.id]) { dc[p.id] = Object.assign({}, dc[p.id]); delete dc[p.id].costo; } return { draftCot: dc }; });
+            this.setState(st => ({ draftP: this.borradorP(st, p.id, { costo: String(Number(c)) }) }));
           },
           noRepara: () => this.marcarNoReparable(f, p),
           relojero: !!p.relojeroTaller,
@@ -4479,25 +4503,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
           botonTxt: p.tipo === "Relojería" && f.tienda !== "t1" ? "Guardar costo y enviar a la tienda" : (p.directo ? "Guardar y entregar al taller" : "Guardar y cotizar"),
           listo: p.tipo === "Relojería" && f.tienda !== "t1" ? costo !== "" : costo !== "" && precio !== "",
           ganancia: costo !== "" && precio !== "" ? dinero(Number(precio) - Number(costo)) : "—",
-          guardar: () => {
-            const soloCosto = p.tipo === "Relojería" && f.tienda !== "t1";
-            if (soloCosto) {
-              if (costo === "") return;
-              this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { costo: Number(costo), costoEnviado: true, obsCot: com.trim(), relojeroTaller: false }),
-                "Pieza “" + p.desc + "”: el relojero dio costo " + dinero(Number(costo)) + ". Enviado a su tienda para que pongan el precio público.");
-              { const cm = com.trim(); if (cm && cm !== (p.obsCot || "").trim()) this.actualiza(f.id, y => this.registrar(y, "Comentario al cotizar “" + p.desc + "”: " + cm, this.yo())); }
-              this.setState(st => { const dc = Object.assign({}, st.draftCot); delete dc[p.id]; return { draftCot: dc }; });
-              return;
-            }
-            if (costo === "" || precio === "") return;
-            const est = p.directo ? (p.estatus === "esperando_costo" ? "autorizado" : p.estatus) : "cotizado";
-            this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { costo: Number(costo), precio: Number(precio), estatus: est, obsCot: com.trim(), relojeroTaller: false }),
-              p.directo
-                ? "Pieza “" + p.desc + "”: autorizada de entrada en " + dinero(Number(precio)) + " (costo " + dinero(Number(costo)) + "). Va directo al taller, sin cotizar."
-                : "Pieza “" + p.desc + "”: cotizada en " + dinero(Number(precio)) + " (costo " + dinero(Number(costo)) + "). La tienda ya puede avisar al cliente.");
-            { const cm = com.trim(); if (cm && cm !== (p.obsCot || "").trim()) this.actualiza(f.id, y => this.registrar(y, "Comentario al cotizar “" + p.desc + "”: " + cm, this.yo())); }
-            this.setState(st => { const dc = Object.assign({}, st.draftCot); delete dc[p.id]; return { draftCot: dc }; });
-          },
+          guardar: () => this.guardarCotizacion(f, p, costo, precio, com),
           abrir: () => this.abrir(f)
         });
       });
@@ -4511,11 +4517,11 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         f.piezas.forEach(p => {
           const pendDir = p.directo && (p.costo == null || p.precio == null) && p.estatus !== "reparado" && p.estatus !== "rechazado";
           if (!(p.estatus === "esperando_costo" || pendDir) || p.taller !== "rosa" || !p.salidaRosa) return;
-          const d = s.draftCot[p.id] || {};
-          const costo = d.costo === undefined ? (p.costo == null ? "" : String(p.costo)) : d.costo;
-          const precio = d.precio === undefined ? (p.precio == null ? "" : String(p.precio)) : d.precio;
+          const d = s.draftCot[p.id] || {}; const dP = s.draftP[p.id] || {};
+          const costo = dP.costo === undefined ? (p.costo == null ? "" : String(p.costo)) : dP.costo;
+          const precio = dP.precio === undefined ? (p.precio == null ? "" : String(p.precio)) : dP.precio;
           const com = d.com === undefined ? (p.obsCot || "") : d.com;
-          const setD = k => e => { const val = e.target.value; self.setState(st => ({ draftCot: Object.assign({}, st.draftCot, { [p.id]: Object.assign({}, st.draftCot[p.id], { [k]: val }) }) })); };
+          const setD = k => e => { const val = e.target.value; self.setState(st => (k === "com" ? { draftCot: Object.assign({}, st.draftCot, { [p.id]: Object.assign({}, st.draftCot[p.id], { [k]: val }) }) } : { draftP: self.borradorP(st, p.id, { [k]: val }) })); };
           items.push({
             rosaTaller: !!p.rosaTaller,
             rosaTitulo: p.rosaTaller ? "Lo tiene Rosa en su taller analizando costo. Picar cuando lo regrese." : "Picar si Rosa se lleva la pieza a su taller para analizar y pasar costo",
@@ -4538,7 +4544,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
                   ? "Pieza “" + p.desc + "”: autorizada de entrada con Rosa en " + dinero(Number(precio)) + " (costo " + dinero(Number(costo)) + "). Va directo al taller."
                   : "Pieza “" + p.desc + "”: cotizada con Rosa en " + dinero(Number(precio)) + " (costo " + dinero(Number(costo)) + ").");
               { const cm = com.trim(); if (cm && cm !== (p.obsCot || "").trim()) self.actualiza(f.id, y => self.registrar(y, "Comentario al cotizar “" + p.desc + "”: " + cm, self.yo())); }
-              self.setState(st => { const dc = Object.assign({}, st.draftCot); delete dc[p.id]; return { draftCot: dc }; });
+              self.setState(st => ({ draftCot: self.sinBorradorCot(st, p.id), draftP: self.borradorP(st, p.id, { costo: String(Number(costo)), precio: String(Number(precio)) }) }));
             },
             abrir: () => self.abrir(f)
           });
@@ -4560,10 +4566,10 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         if (f.fase === "baja" || f.fase === "entregado") return;
         f.piezas.forEach(p => {
           if (!(p.tipo === "Relojería" && p.costoEnviado && p.estatus === "esperando_costo")) return;
-          const d = s.draftCot[p.id] || {};
-          const precio = d.precio === undefined ? (p.precio == null ? "" : String(p.precio)) : d.precio;
+          const d = s.draftCot[p.id] || {}; const dP = s.draftP[p.id] || {};
+          const precio = dP.precio === undefined ? (p.precio == null ? "" : String(p.precio)) : dP.precio;
           const com = d.com === undefined ? (p.obsCot || "") : d.com;
-          const setD = k => e => { const val = e.target.value; self.setState(st => ({ draftCot: Object.assign({}, st.draftCot, { [p.id]: Object.assign({}, st.draftCot[p.id], { [k]: val }) }) })); };
+          const setD = k => e => { const val = e.target.value; self.setState(st => (k === "com" ? { draftCot: Object.assign({}, st.draftCot, { [p.id]: Object.assign({}, st.draftCot[p.id], { [k]: val }) }) } : { draftP: self.borradorP(st, p.id, { [k]: val }) })); };
           items.push({
             folio: f.folioFisico, ...notasDe(f), cliente: f.cliente,
             noRepara: () => self.marcarNoReparable(f, p),
@@ -4571,13 +4577,13 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
             trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
             precio, com, setCom: setD("com"), comAbierto: !!(s.comAbierto || {})[p.id] || com !== "", comCerrado: !(s.comAbierto || {})[p.id] && com === "", abrirCom: () => self.setState(st => ({ comAbierto: Object.assign({}, st.comAbierto, { [p.id]: true }) })),
             costoTxt: p.costo == null ? "—" : dinero(p.costo),
-            setPrecio: e => { const val = e.target.value; self.setState(st => ({ draftCot: Object.assign({}, st.draftCot, { [p.id]: Object.assign({}, st.draftCot[p.id], { precio: val }) }) })); },
+            setPrecio: e => { const val = e.target.value; self.setState(st => ({ draftP: self.borradorP(st, p.id, { precio: val }) })); },
             guardar: () => {
               if (precio === "") return;
               self.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { precio: Number(precio), estatus: "cotizado", obsCot: com.trim() }),
                 "Pieza “" + p.desc + "”: la tienda puso precio público " + dinero(Number(precio)) + ". Ya se puede avisar al cliente.");
               { const cm = com.trim(); if (cm && cm !== (p.obsCot || "").trim()) self.actualiza(f.id, y => self.registrar(y, "Comentario al cotizar “" + p.desc + "”: " + cm, self.yo())); }
-              self.setState(st => { const dc = Object.assign({}, st.draftCot); delete dc[p.id]; return { draftCot: dc }; });
+              self.setState(st => ({ draftCot: self.sinBorradorCot(st, p.id), draftP: self.borradorP(st, p.id, { precio: String(Number(precio)) }) }));
             },
             abrir: () => self.abrir(f)
           });
