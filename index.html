@@ -867,12 +867,13 @@
                 </div>
                 <div style="display:grid; gap:12px; margin-top:12px; border-left:6px solid {{ g.bg }}; padding-left:10px;">
             <sc-for list="{{ g.piezas }}" as="p" hint-placeholder-count="2">
-              <div style="border:1px solid #d9d9d6;">
+              <div style="border:{{ p.borde }};">
                 <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; border-bottom:1px solid #e3e3df; padding:11px 14px;">
                   <span style="background:#000; color:#fff; font-family:'IBM Plex Mono',monospace; font-size:17px; font-weight:700; letter-spacing:0.04em; padding:5px 11px;">FOLIO {{ p.folio }}</span><span style="background:{{ p.relojeroBg }}; color:{{ p.relojeroFg }}; font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; padding:4px 9px;">{{ p.relojero }}</span>
                   <sc-if value="{{ p.hayNotas }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ p.alternarNotas }}" title="{{ p.notasUltima }}" style="display:inline-flex; align-items:center; gap:8px; border:1.5px solid #8a6500; background:#fbefc4; color:#5c4a12; padding:3px 10px; min-height:30px; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer;" style-hover="background:#f5e09a;"><span style="width:8px; height:8px; border-radius:50%; background:#c08a00; flex-shrink:0;"></span><span>{{ p.notasBoton }}</span><sc-if value="{{ p.notasVarias }}" hint-placeholder-val="{{ false }}"><span style="background:#5c4a12; color:#fff; min-width:18px; padding:1px 5px; box-sizing:border-box; text-align:center; font-size:10.5px; letter-spacing:0;">{{ p.nNotas }}</span></sc-if></button></sc-if>
                   <span style="font-size:13.5px; font-weight:600;">{{ p.cliente }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:#555;">{{ p.fechaFolio }}</span>
                   <span style="font-family:'IBM Plex Mono',monospace; font-size:13.5px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#000; border:1px solid #000; padding:3px 9px;">{{ p.tienda }}</span>
+                  <sc-if value="{{ p.garantia }}" hint-placeholder-val="{{ false }}"><span style="background:#b91c1c; color:#fff; font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:4px 10px;">Garantía</span></sc-if>
                 </div>
                 <sc-if value="{{ p.notasAbiertas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ p.pararNotas }}" style="flex-basis:100%; box-sizing:border-box; background:#fbefc4; border-bottom:1px solid #e6d28a; padding:12px 14px; display:grid; gap:8px; cursor:default;"><sc-for list="{{ p.notasTodas }}" as="nt" hint-placeholder-count="1"><div style="background:#fff; border:1px solid #e6d28a; padding:10px 12px; display:grid; gap:4px;"><div style="font-size:15px; font-weight:600; line-height:1.45; color:#000; text-wrap:pretty;">{{ nt.texto }}</div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#5c4a12;">{{ nt.quien }} · {{ nt.fecha }}</div></div></sc-for></div></sc-if>
                 <div style="padding:14px; display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end;">
@@ -885,7 +886,7 @@
                       <span style="font-size:13.5px; font-weight:700; white-space:nowrap;">{{ yo }}</span>
                     </div>
                   <button type="button" onClick="{{ p.abrir }}" style="border:1px solid #000; background:#fff; padding:13px 16px; font-size:12.5px; font-weight:600; cursor:pointer;" style-hover="background:#f0f0f0;">Ver folio</button>
-                  <button type="button" onClick="{{ p.entregar }}" style="border:1px solid #000; background:#000; color:#fff; padding:13px 20px; font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer;" style-hover="background:#fff; color:#000;">Entregar al relojero</button>
+                  <button type="button" onClick="{{ p.entregar }}" style="border:1px solid {{ p.entBg }}; background:{{ p.entBg }}; color:#fff; padding:13px 20px; font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer;" style-hover="background:#fff; color:{{ p.entBg }};">{{ p.entLabel }}</button>
                 </div>
               </div>
                 </sc-for>
@@ -1321,6 +1322,34 @@
             </div>
                 </sc-for>
               </div>
+            </sc-if>
+            <sc-if value="{{ t.hayListos }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ t.alternarListos }}" style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; border:1px dashed #15803d; border-top:none; background:#f0fdf4; padding:10px 12px; cursor:pointer;" style-hover="background:#dcfce7;">
+                <span style="font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:700; color:#15803d; width:14px;">{{ t.flechaListos }}</span>
+                <span style="font-size:13px; font-weight:700; color:#14532d;">Listos sin recoger</span>
+                <span style="margin-left:auto; font-size:12px; color:#14532d;">{{ t.listosTxt }}</span>
+              </div>
+              <sc-if value="{{ t.abiertoListos }}" hint-placeholder-val="{{ false }}">
+                <div style="border:1px solid #d9d9d6; border-top:none; display:grid;">
+                <sc-for list="{{ t.listos }}" as="r" hint-placeholder-count="2">
+            <div style="display:grid; gap:4px; padding:8px 12px; border-top:1px solid #e3e3df;">
+              <div style="display:flex; align-items:baseline; gap:4px 8px; flex-wrap:wrap;">
+                <span style="font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700;">Folio {{ r.folio }}</span>
+                <span style="font-size:13px; font-weight:600;">{{ r.cliente }}</span>
+                <span style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.04em; text-transform:uppercase; color:#666;">{{ r.dias }}</span>
+                <button type="button" onClick="{{ r.abrir }}" style="margin-left:auto; border:1px solid #000; background:#fff; padding:4px 10px; font-size:11px; font-weight:600; cursor:pointer;" style-hover="background:#000; color:#fff;">Ver folio</button>
+              </div>
+              <sc-for list="{{ r.piezas }}" as="q" hint-placeholder-count="1">
+                <div style="display:flex; align-items:center; gap:4px 10px; flex-wrap:wrap;">
+                  <span style="background:{{ q.relojeroBg }}; color:{{ q.relojeroFg }}; font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; padding:3px 7px;">{{ q.relojero }}</span><div style="flex:1; min-width:140px; font-size:12.5px; color:#333;">{{ q.desc }}</div>
+                  <span style="font-family:'IBM Plex Mono',monospace; font-size:11.5px; font-weight:600;">{{ q.montoTxt }}</span>
+                  <span style="background:{{ q.estBg }}; color:{{ q.estFg }}; padding:3px 7px; font-size:11.5px; font-weight:700; line-height:1.3;">{{ q.estadoTxt }}</span>
+                </div>
+              </sc-for>
+            </div>
+                </sc-for>
+                </div>
+              </sc-if>
             </sc-if>
             <sc-if value="{{ t.vacio }}" hint-placeholder-val="{{ false }}">
               <div style="border:1.5px dashed #999; border-top:none; padding:22px; text-align:center; font-size:13.5px; color:#666;">No hay relojes en proceso de esta tienda.</div>
@@ -3675,6 +3704,7 @@ class Component extends DCLogic {
     this.relojesFuera(tid, desdeRevo).sort((a, b) => a.k - b.k).forEach(({ f, p, k }) => {
       if (!m[f.id]) { m[f.id] = { folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, abrir: () => this.abrir(f), dias: this.diasSinMover(f) === 1 ? "1 día sin moverse" : this.diasSinMover(f) + " días sin moverse", piezas: [] }; o.push(m[f.id]); }
       m[f.id].piezas.push({
+        listo: k >= 12,
         relojero: TALLER_TXT[p.taller] || "", relBarBg: p.taller === "enrique" ? "#15803d" : "#6d28d9", relojeroBg: (RELOJERO_COLOR[p.taller] || ["#555", "#fff"])[0], relojeroFg: (RELOJERO_COLOR[p.taller] || ["#555", "#fff"])[1],
         desc: p.desc + (p.marca ? " · " + p.marca : ""),
         montoTxt: k === 2 && p.costo != null ? "Costo " + dinero(p.costo) : (k >= 3 && k < 10 && p.precio != null ? "Público " + dinero(p.precio) : ""),
@@ -4824,6 +4854,10 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
             const de = (s.draftSalida["eqz" + p.id] || {}).quien || "";
             porEntregarQuezada.push({
               relojeroKey: p.taller, relojero: TALLER_TXT[p.taller], relojeroBg: RELOJERO_COLOR[p.taller][0], relojeroFg: RELOJERO_COLOR[p.taller][1],
+              garantia: !!(p.garantia && p.estatus === "autorizado"),
+              borde: p.garantia && p.estatus === "autorizado" ? "2px solid #b91c1c" : "1px solid #d9d9d6",
+              entLabel: p.garantia && p.estatus === "autorizado" ? "Entregar garantía al relojero" : "Entregar al relojero",
+              entBg: p.garantia && p.estatus === "autorizado" ? "#b91c1c" : "#000",
               folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, tienda, tiendaId: f.tienda,
               desc: etiquetaGarantia(p) + p.desc + (p.marca ? " · " + p.marca : "") + (p.color ? " · " + p.color : ""),
               trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
@@ -5288,7 +5322,22 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       ...(s.pantalla === "bitacoras" ? this.bitVals() : { esBitacoras: false }),
       esBitacoraRelojes: s.pantalla === "bitacora_relojes" && this.verTodo(),
       esBitacoraRosa: s.pantalla === "bitacora_rosa",
-      bitacoraRelojes: TIENDAS.map(td => { const items = this.relojesLista(td.id, true).map(r => Object.assign({}, r, { piezas: r.piezas.filter(q => !s.bitRel || q.relojero === TALLER_TXT[s.bitRel]) })).filter(r => r.piezas.length); return { nombre: td.nombre, items, hay: items.length > 0, vacio: items.length === 0, nTxt: items.length === 1 ? "1 folio" : items.length + " folios" }; }),
+      bitacoraRelojes: TIENDAS.map(td => {
+        const filtra = q => !s.bitRel || q.relojero === TALLER_TXT[s.bitRel];
+        const items = [], listos = [];
+        this.relojesLista(td.id, true).forEach(r => {
+          const act = r.piezas.filter(q => !q.listo && filtra(q));
+          const lis = r.piezas.filter(q => q.listo && filtra(q));
+          if (act.length) items.push(Object.assign({}, r, { piezas: act }));
+          if (lis.length) listos.push(Object.assign({}, r, { piezas: lis }));
+        });
+        const abierto = !!(s.bitListos || {})[td.id];
+        const nL = listos.reduce((a, r) => a + r.piezas.length, 0);
+        return { nombre: td.nombre, items, hay: items.length > 0, vacio: items.length === 0 && listos.length === 0, nTxt: items.length === 1 ? "1 folio" : items.length + " folios",
+          listos, hayListos: listos.length > 0, abiertoListos: abierto, flechaListos: abierto ? "▾" : "▸",
+          listosTxt: nL + (nL === 1 ? " reloj listo" : " relojes listos") + " · no han venido por " + (nL === 1 ? "él" : "ellos"),
+          alternarListos: () => this.setState(st => ({ bitListos: Object.assign({}, st.bitListos || {}, { [td.id]: !(st.bitListos || {})[td.id] }) })) };
+      }),
       botonesBitRel: [{ k: "", t: "Todos", n: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).reduce((b, r) => b + r.piezas.length, 0), 0), c: ["#000", "#fff"] }, { k: "reloj", t: "Quezada", n: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).reduce((b, r) => b + r.piezas.filter(q => q.relojero === "Quezada").length, 0), 0), c: RELOJERO_COLOR.reloj }, { k: "enrique", t: "Enrique", n: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).reduce((b, r) => b + r.piezas.filter(q => q.relojero === "Enrique").length, 0), 0), c: RELOJERO_COLOR.enrique }].map(o => ({
         label: o.t + " · " + o.n, bg: (s.bitRel || "") === o.k ? o.c[0] : "#fff", fg: (s.bitRel || "") === o.k ? o.c[1] : o.c[0], go: () => this.setState({ bitRel: o.k }) })),
       porPrecioPublico, sinPrecioPublico: porPrecioPublico.length === 0,
