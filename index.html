@@ -3651,8 +3651,19 @@ class Component extends DCLogic {
       avisosFg: this.avisoEstancado(f) ? "#7f1d1d" : "#000",
       yaLlame: e => { if (e && e.stopPropagation) e.stopPropagation(); this.actualiza(f.id, x => Object.assign(this.registrar(x, "Se llamó al cliente, todas las piezas están listas."), { fase: "avisado" })); },
       yaWhats: e => { if (e && e.stopPropagation) e.stopPropagation(); this.actualiza(f.id, x => Object.assign(this.registrar(x, "Se avisó al cliente por WhatsApp."), { fase: "avisado" })); },
-      puedeWa: f.tienda === "t1" && !!waUrl(f.tel, "x"),
-      waListo: e => { if (e && e.stopPropagation) e.stopPropagation(); const nom = nombreCorto(f.cliente); const tipo = f.piezas.length === 1 ? (f.piezas[0].tipo === "Relojería" ? "reloj" : "pieza") : "piezas"; const txt = (nom ? "Hola " + nom + ", t" : "Hola, t") + "u " + tipo + " con folio " + f.folioFisico + " ya está listo para recoger."; const u = waUrl(f.tel, txt); if (u) window.open(u, "_blank"); },
+      puedeWa: !!waUrl(f.tel, "x"),
+      waListo: e => { if (e && e.stopPropagation) e.stopPropagation();
+        const nom = nombreCorto(f.cliente);
+        const pz = f.piezas.filter(p => p.estatus !== "rechazado");
+        const n = pz.length;
+        const rel = n > 0 && pz.every(p => p.tipo === "Relojería");
+        const joy = n > 0 && pz.every(p => p.tipo !== "Relojería");
+        const frase = rel ? (n === 1 ? "tu reloj" : "tus relojes") : joy ? (n === 1 ? "tu pieza de joyería" : "tus piezas de joyería") : "tus piezas";
+        const verbo = rel ? (n === 1 ? "ya está listo" : "ya están listos") : (n === 1 ? "ya está lista" : "ya están listas");
+        const total = pz.reduce((a, p) => a + (Number(p.precio) || 0), 0);
+        const saldo = Math.max(0, total - (Number(f.anticipo) || 0));
+        const txt = (nom ? "Hola " + nom + ", " : "Hola, ") + frase + " con el folio " + f.folioFisico + " " + verbo + " para recoger. Total a pagar: " + dinero(saldo) + ".";
+        const u = waUrl(f.tel, txt); if (u) window.open(u, "_blank"); },
       volviAvisar: e => { if (e && e.stopPropagation) e.stopPropagation(); this.actualiza(f.id, x => this.registrar(x, "Se volvió a avisar al cliente.")); },
       /* Abre el folio con el campo del ticket listo para capturar. */
       irAEntregar: e => { if (e && e.stopPropagation) e.stopPropagation(); this.abrir(f); },
