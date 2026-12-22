@@ -326,6 +326,7 @@
               <sc-if value="{{ f.puedeAvisar }}" hint-placeholder-val="{{ false }}">
                 <div style="display:grid; gap:5px; margin-top:6px;">
                   <div onClick="{{ f.yaLlame }}" style="border:1px solid #e3e3df; background:#f4f4f1; color:#000; padding:6px 9px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer;" style-hover="opacity:0.8;">Ya lo llamé</div>
+                  <sc-if value="{{ f.puedeWa }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.waListo }}" style="border:1px solid #15803d; background:#15803d; color:#fff; padding:6px 9px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer;" style-hover="opacity:0.85;">Abrir WhatsApp con aviso</div></sc-if>
                   <div onClick="{{ f.yaWhats }}" style="border:1px solid #d9d9d6; background:#fff; color:#000; padding:6px 9px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer;" style-hover="background:#000; color:#fff;">Mandé WhatsApp</div>
                 </div>
               </sc-if>
@@ -2657,6 +2658,9 @@ function notasDe(f) {
   };
 }
 const ES_AVISO = /^Se llamó al cliente|^Se avisó al cliente por WhatsApp|^Se volvió a avisar/;
+/* WhatsApp: abre el chat con el mensaje escrito. Usa solo el primer teléfono que dejó el cliente. */
+const waUrl = (tel, texto) => { const pri = String(tel || "").split(/[\/,;]|\s y\s/i)[0].replace(/\D/g, ""); if (pri.length < 10) return null; return "https://wa.me/52" + pri.slice(-10) + "?text=" + encodeURIComponent(texto); };
+const nombreCorto = c => { const n = String(c || "").trim().split(/\s+/)[0] || ""; return n ? n.charAt(0).toUpperCase() + n.slice(1).toLowerCase() : ""; };
 /* Contestó o no contestó: queda en el historial, pero NO es un aviso ni un movimiento del folio. */
 const ES_CONTACTO = /^Cliente contestó la llamada|^Cliente no contestó la llamada/;
 
@@ -3647,6 +3651,8 @@ class Component extends DCLogic {
       avisosFg: this.avisoEstancado(f) ? "#7f1d1d" : "#000",
       yaLlame: e => { if (e && e.stopPropagation) e.stopPropagation(); this.actualiza(f.id, x => Object.assign(this.registrar(x, "Se llamó al cliente, todas las piezas están listas."), { fase: "avisado" })); },
       yaWhats: e => { if (e && e.stopPropagation) e.stopPropagation(); this.actualiza(f.id, x => Object.assign(this.registrar(x, "Se avisó al cliente por WhatsApp."), { fase: "avisado" })); },
+      puedeWa: f.tienda === "t1" && !!waUrl(f.tel, "x"),
+      waListo: e => { if (e && e.stopPropagation) e.stopPropagation(); const nom = nombreCorto(f.cliente); const tipo = f.piezas.length === 1 ? (f.piezas[0].tipo === "Relojería" ? "reloj" : "pieza") : "piezas"; const txt = (nom ? "Hola " + nom + ", t" : "Hola, t") + "u " + tipo + " con folio " + f.folioFisico + " ya está listo para recoger."; const u = waUrl(f.tel, txt); if (u) window.open(u, "_blank"); },
       volviAvisar: e => { if (e && e.stopPropagation) e.stopPropagation(); this.actualiza(f.id, x => this.registrar(x, "Se volvió a avisar al cliente.")); },
       /* Abre el folio con el campo del ticket listo para capturar. */
       irAEntregar: e => { if (e && e.stopPropagation) e.stopPropagation(); this.abrir(f); },
