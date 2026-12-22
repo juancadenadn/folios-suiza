@@ -335,6 +335,7 @@
                 <sc-if value="{{ f.avisoEstancado }}" hint-placeholder-val="{{ false }}">
                   <div style="margin-top:4px; font-size:11.5px; color:#7f1d1d; line-height:1.35; max-width:230px;">Ya se le avisó varias veces y no ha pasado. Otra llamada no va a servir.</div>
                 </sc-if>
+                <sc-if value="{{ f.puedeWa }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.waRecordar }}" style="margin-top:6px; border:1px solid #15803d; background:#15803d; color:#fff; padding:6px 9px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer;" style-hover="opacity:0.85;">Recordar por WhatsApp</div></sc-if>
                 <div style="margin-top:6px; display:grid; grid-template-columns:1fr 1fr; gap:6px;">
                   <div onClick="{{ f.volviAvisar }}" style="border:1px solid #d9d9d6; background:#fef3c7; color:#78350f; padding:6px 9px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer;" style-hover="background:#000; color:#fff;">Volví a avisar</div>
                   <div onClick="{{ f.irAEntregar }}" style="border:1px solid #e3e3df; background:#f4f4f1; color:#000; padding:6px 9px; text-align:center; font-family:'IBM Plex Mono',monospace; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer;" style-hover="background:#fff; color:#000;">Ya pasó a recoger</div>
@@ -3653,6 +3654,17 @@ class Component extends DCLogic {
       yaLlame: e => { if (e && e.stopPropagation) e.stopPropagation(); this.actualiza(f.id, x => Object.assign(this.registrar(x, "Se llamó al cliente, todas las piezas están listas."), { fase: "avisado" })); },
       yaWhats: e => { if (e && e.stopPropagation) e.stopPropagation(); this.actualiza(f.id, x => Object.assign(this.registrar(x, "Se avisó al cliente por WhatsApp."), { fase: "avisado" })); },
       puedeWa: !!waUrl(f.tel, "x"),
+      waRecordar: e => { if (e && e.stopPropagation) e.stopPropagation();
+        const nom = nombreCorto(f.cliente);
+        const pz = this.vivas(f);
+        const n = pz.length;
+        const rel = n > 0 && pz.every(p => p.tipo === "Relojería");
+        const joy = n > 0 && pz.every(p => p.tipo !== "Relojería");
+        const frase = rel ? (n === 1 ? "tu reloj" : "tus relojes") : joy ? (n === 1 ? "tu pieza de joyería" : "tus piezas de joyería") : "tus piezas";
+        const total = pz.reduce((a, p) => a + (Number(p.precio) || 0), 0);
+        const saldo = Math.max(0, total - (Number(f.anticipo) || 0));
+        const txt = (nom ? "Hola " + nom + ", " : "Hola, ") + "te recordamos que falta recoger " + frase + " con el folio " + f.folioFisico + ". Total a deber: " + dinero(saldo) + ".";
+        const u = waUrl(f.tel, txt); if (u) window.open(u, "_blank"); },
       waListo: e => { if (e && e.stopPropagation) e.stopPropagation();
         const nom = nombreCorto(f.cliente);
         const pz = f.piezas.filter(p => p.estatus !== "rechazado");
@@ -3664,7 +3676,11 @@ class Component extends DCLogic {
         const total = pz.reduce((a, p) => a + (Number(p.precio) || 0), 0);
         const saldo = Math.max(0, total - (Number(f.anticipo) || 0));
         const txt = (nom ? "Hola " + nom + ", " : "Hola, ") + frase + " con el folio " + f.folioFisico + " " + verbo + " para recoger. Total a pagar: " + dinero(saldo) + ".";
-        const u = waUrl(f.tel, txt); if (u) window.open(u, "_blank"); },
+        const u = waUrl(f.tel, txt);
+        if (!u) return;
+        window.open(u, "_blank");
+        /* Al picar el botón de aviso queda registrado el aviso, igual que "Mandé WhatsApp". */
+        this.actualiza(f.id, x => Object.assign(this.registrar(x, "Se avisó al cliente por WhatsApp."), { fase: "avisado" })); },
       volviAvisar: e => { if (e && e.stopPropagation) e.stopPropagation(); this.actualiza(f.id, x => this.registrar(x, "Se volvió a avisar al cliente.")); },
       /* Abre el folio con el campo del ticket listo para capturar. */
       irAEntregar: e => { if (e && e.stopPropagation) e.stopPropagation(); this.abrir(f); },
