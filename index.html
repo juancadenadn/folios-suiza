@@ -3663,7 +3663,7 @@ class Component extends DCLogic {
         const frase = rel ? (n === 1 ? "tu reloj" : "tus relojes") : joy ? (n === 1 ? "tu pieza de joyería" : "tus piezas de joyería") : "tus piezas";
         const total = pz.reduce((a, p) => a + (Number(p.precio) || 0), 0);
         const saldo = Math.max(0, total - (Number(f.anticipo) || 0));
-        const txt = (nom ? "Hola " + nom + ", " : "Hola, ") + "te recordamos que falta recoger " + frase + " con el folio " + f.folioFisico + ". Total a deber: " + dinero(saldo) + ".";
+        const txt = (nom ? "Hola " + nom + ", hablamos de Joyería Suiza, " : "Hola, hablamos de Joyería Suiza, ") + "te recordamos que falta recoger " + frase + " con el folio " + f.folioFisico + ". Total a deber: " + dinero(saldo) + ".";
         const u = waUrl(f.tel, txt); if (u) window.open(u, "_blank"); },
       waListo: e => { if (e && e.stopPropagation) e.stopPropagation();
         const nom = nombreCorto(f.cliente);
@@ -3675,7 +3675,7 @@ class Component extends DCLogic {
         const verbo = rel ? (n === 1 ? "ya está listo" : "ya están listos") : (n === 1 ? "ya está lista" : "ya están listas");
         const total = pz.reduce((a, p) => a + (Number(p.precio) || 0), 0);
         const saldo = Math.max(0, total - (Number(f.anticipo) || 0));
-        const txt = (nom ? "Hola " + nom + ", " : "Hola, ") + frase + " con el folio " + f.folioFisico + " " + verbo + " para recoger. Total a pagar: " + dinero(saldo) + ".";
+        const txt = (nom ? "Hola " + nom + ", hablamos de Joyería Suiza, " : "Hola, hablamos de Joyería Suiza, ") + frase + " con el folio " + f.folioFisico + " " + verbo + " para recoger. Total a pagar: " + dinero(saldo) + ".";
         const u = waUrl(f.tel, txt);
         if (!u) return;
         window.open(u, "_blank");
@@ -4495,7 +4495,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
             const frase = rel ? (k === 1 ? "tu reloj" : "tus relojes") : joy ? (k === 1 ? "tu pieza de joyería" : "tus piezas de joyería") : "tus piezas";
             const total = pz.reduce((a, p) => a + (Number(p.precioNum) || 0), 0);
             const saldo = Math.max(0, total - (Number(f.anticipoNum) || 0));
-            const txt = (nom ? "Hola " + nom + ", " : "Hola, ") + frase + ", tu cotización es " + dinero(saldo) + ". ¿Gustas autorizar?";
+            const txt = (nom ? "Hola " + nom + ", hablamos de Joyería Suiza, " : "Hola, hablamos de Joyería Suiza, ") + frase + ", tu cotización es " + dinero(saldo) + ". ¿Gustas autorizar?";
             const u = waUrl(f.tel, txt); if (u) window.open(u, "_blank"); },
           nTxt: n + " piezas", multi, borde: multi ? "2px solid #000" : "1px solid #d9d9d6", cabBg: multi ? "#f1f1f1" : "#fff",
           piezas: f.piezas.map((p, i) => Object.assign({}, p, { multi, numTxt: "Pieza " + (i + 1) + " de " + n, sep: i ? "1px dashed #d0d0cc" : "none" })) });
