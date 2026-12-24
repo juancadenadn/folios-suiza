@@ -3467,7 +3467,7 @@ class Component extends DCLogic {
       const movidas = x.piezas.filter(p => p.estatus === "reparado" && !p.sinReparacion);
       if (!movidas.length) return x;
       const ids = movidas.map(p => p.id);
-      const piezas = x.piezas.map(q => ids.indexOf(q.id) >= 0 ? Object.assign({}, q, { estatus: "autorizado", relojeroTaller: false, rosaTaller: false, garantia: true }) : q);
+      const piezas = x.piezas.map(q => ids.indexOf(q.id) >= 0 ? Object.assign({}, q, { estatus: "autorizado", relojeroTaller: false, rosaTaller: false, garantia: true, entregadaCliente: false }) : q);
       const dests = Array.from(new Set(movidas.map(p => TALLER_TXT[p.taller] || p.taller))).join(" y ");
       const fase = x.tienda === "t1" ? "proceso" : "pendiente_salida";
       const txt = "Proceso de garantía: " + motivo + ". Vuelve a " + dests + " para revisarla." + (x.tienda !== "t1" ? " Se traslada a Revolución." : "");
@@ -4141,7 +4141,7 @@ class Component extends DCLogic {
     /* Proceso de garantía: el cliente se queja de algo ya reparado. Todas las piezas
        reparadas del folio vuelven a su taller o relojero como autorizadas y marcadas
        en garantía; si el folio está en tienda, se traslada a Revolución primero. */
-    if (f.piezas.some(p => p.estatus === "reparado" && !p.sinReparacion) && ["entregado", "baja", "hechura", "hechura_baja"].indexOf(f.fase) < 0) {
+    if (f.piezas.some(p => p.estatus === "reparado" && !p.sinReparacion) && ["baja", "hechura", "hechura_baja"].indexOf(f.fase) < 0) {
       accF.push({ label: "Proceso de garantía", bg: "#fff", fg: "#b91c1c", run: () => { const m = window.prompt("¿Qué no quedó bien? (queja del cliente)", ""); if (!m || !m.trim()) return; this.garantiaFolio(f.id, m.trim()); } });
     }
     if (f.fase === "garantia") {
