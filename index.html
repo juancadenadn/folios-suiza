@@ -2663,6 +2663,16 @@ const ES_AVISO = /^Se llamó al cliente|^Se avisó al cliente por WhatsApp|^Se v
 /* WhatsApp: abre el chat con el mensaje escrito. Usa solo el primer teléfono que dejó el cliente. */
 const waUrl = (tel, texto) => { const pri = String(tel || "").split(/[\/,;]|\s y\s/i)[0].replace(/\D/g, ""); if (pri.length < 10) return null; return "https://wa.me/52" + pri.slice(-10) + "?text=" + encodeURIComponent(texto); };
 const nombreCorto = c => { const n = String(c || "").trim().split(/\s+/)[0] || ""; return n ? n.charAt(0).toUpperCase() + n.slice(1).toLowerCase() : ""; };
+/* Monto que debe el cliente, igual que "por cobrar" del folio: precio público de
+   las piezas vivas, menos el descuento autorizado y el anticipo. "completo" es
+   falso si alguna pieza viva todavía no tiene precio público: en ese caso no se
+   manda ningún mensaje con monto. */
+const montoFolio = fo => {
+  const pz = (fo.piezas || []).filter(p => p.estatus !== "rechazado");
+  const total = pz.reduce((a, p) => a + (Number(p.precio) || 0), 0);
+  const desc = Number((fo.descuento && fo.descuento.monto) || 0);
+  return { saldo: Math.max(0, total - desc - (Number(fo.anticipo) || 0)), completo: pz.length > 0 && pz.every(p => p.precio != null && p.precio !== "" && isFinite(Number(p.precio))) };
+};
 /* Contestó o no contestó: queda en el historial, pero NO es un aviso ni un movimiento del folio. */
 const ES_CONTACTO = /^Cliente contestó la llamada|^Cliente no contestó la llamada/;
 
@@ -3653,7 +3663,7 @@ class Component extends DCLogic {
       avisosFg: this.avisoEstancado(f) ? "#7f1d1d" : "#000",
       yaLlame: e => { if (e && e.stopPropagation) e.stopPropagation(); this.actualiza(f.id, x => Object.assign(this.registrar(x, "Se llamó al cliente, todas las piezas están listas."), { fase: "avisado" })); },
       yaWhats: e => { if (e && e.stopPropagation) e.stopPropagation(); this.actualiza(f.id, x => Object.assign(this.registrar(x, "Se avisó al cliente por WhatsApp."), { fase: "avisado" })); },
-      puedeWa: !!waUrl(f.tel, "x"),
+      puedeWa: !!waUrl(f.tel, "x") && montoFolio(f).completo,
       waRecordar: e => { if (e && e.stopPropagation) e.stopPropagation();
         const nom = nombreCorto(f.cliente);
         const pz = this.vivas(f);
@@ -3662,7 +3672,8 @@ class Component extends DCLogic {
         const joy = n > 0 && pz.every(p => p.tipo !== "Relojería");
         const frase = rel ? (n === 1 ? "tu reloj" : "tus relojes") : joy ? (n === 1 ? "tu pieza de joyería" : "tus piezas de joyería") : "tus piezas";
         const total = pz.reduce((a, p) => a + (Number(p.precio) || 0), 0);
-        const saldo = Math.max(0, total - (Number(f.anticipo) || 0));
+        const m = montoFolio(f); if (!m.completo) return;
+        const saldo = m.saldo;
         const txt = (nom ? "Hola " + nom + ", hablamos de Joyería Suiza, " : "Hola, hablamos de Joyería Suiza, ") + "te recordamos que falta recoger " + frase + " con el folio " + f.folioFisico + ". Total a deber: " + dinero(saldo) + ".";
         const u = waUrl(f.tel, txt); if (u) window.open(u, "_blank"); },
       waListo: e => { if (e && e.stopPropagation) e.stopPropagation();
@@ -3674,7 +3685,8 @@ class Component extends DCLogic {
         const frase = rel ? (n === 1 ? "tu reloj" : "tus relojes") : joy ? (n === 1 ? "tu pieza de joyería" : "tus piezas de joyería") : "tus piezas";
         const verbo = rel ? (n === 1 ? "ya está listo" : "ya están listos") : (n === 1 ? "ya está lista" : "ya están listas");
         const total = pz.reduce((a, p) => a + (Number(p.precio) || 0), 0);
-        const saldo = Math.max(0, total - (Number(f.anticipo) || 0));
+        const m = montoFolio(f); if (!m.completo) return;
+        const saldo = m.saldo;
         const txt = (nom ? "Hola " + nom + ", hablamos de Joyería Suiza, " : "Hola, hablamos de Joyería Suiza, ") + frase + " con el folio " + f.folioFisico + " " + verbo + " para recoger. Total a pagar: " + dinero(saldo) + ".";
         const u = waUrl(f.tel, txt);
         if (!u) return;
@@ -4482,21 +4494,22 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
     }) }));
     if (Array.isArray(v.porAvisarTaller)) v.porAvisarTaller = v.porAvisarTaller.map(g => {
       const orden = [], mapa = {};
-      (g.piezas || []).forEach(p => { const k = p.folio + "|" + p.tienda; if (!mapa[k]) { mapa[k] = { folio: p.folio, anticipoNum: p.anticipoNum, cliente: p.cliente, fechaFolio: p.fechaFolio, tel: p.tel, tienda: p.tienda, abrir: p.abrir, piezas: [], hayNotas: p.hayNotas, notas: p.notas, notasTit: p.notasTit, notasMas: p.notasMas, notasMasTxt: p.notasMasTxt, notasBoton: p.notasBoton, alternarNotas: p.alternarNotas, notasAbiertas: p.notasAbiertas, notasTodas: p.notasTodas, notasUltima: p.notasUltima, pararNotas: p.pararNotas }; orden.push(mapa[k]); } mapa[k].piezas.push(p); });
+      (g.piezas || []).forEach(p => { const k = p.folio + "|" + p.tienda; if (!mapa[k]) { mapa[k] = { folio: p.folio, folioObj: p.folioObj, anticipoNum: p.anticipoNum, cliente: p.cliente, fechaFolio: p.fechaFolio, tel: p.tel, tienda: p.tienda, abrir: p.abrir, piezas: [], hayNotas: p.hayNotas, notas: p.notas, notasTit: p.notasTit, notasMas: p.notasMas, notasMasTxt: p.notasMasTxt, notasBoton: p.notasBoton, alternarNotas: p.alternarNotas, notasAbiertas: p.notasAbiertas, notasTodas: p.notasTodas, notasUltima: p.notasUltima, pararNotas: p.pararNotas }; orden.push(mapa[k]); } mapa[k].piezas.push(p); });
       return Object.assign({}, g, { folios: orden.map(f => {
         const n = f.piezas.length, multi = n > 1;
-        return Object.assign(f, { puedeWaCot: !!waUrl(f.tel, "x"),
+        return Object.assign(f, { puedeWaCot: !!waUrl(f.tel, "x") && montoFolio(f.folioObj || f).completo,
           waCot: e => { if (e && e.stopPropagation) e.stopPropagation();
-            const nom = nombreCorto(f.cliente);
-            const pz = f.piezas;
+            const fo = f.folioObj || f;
+            const m = montoFolio(fo);
+            if (!m.completo) return;
+            const nom = nombreCorto(fo.cliente);
+            const pz = (fo.piezas || []).filter(p => p.estatus !== "rechazado");
             const k = pz.length;
-            const rel = k > 0 && pz.every(p => esRelojero(p.taller));
-            const joy = k > 0 && pz.every(p => !esRelojero(p.taller));
+            const rel = k > 0 && pz.every(p => p.tipo === "Relojería");
+            const joy = k > 0 && pz.every(p => p.tipo !== "Relojería");
             const frase = rel ? (k === 1 ? "tu reloj" : "tus relojes") : joy ? (k === 1 ? "tu pieza de joyería" : "tus piezas de joyería") : "tus piezas";
-            const total = pz.reduce((a, p) => a + (Number(p.precioNum) || 0), 0);
-            const saldo = Math.max(0, total - (Number(f.anticipoNum) || 0));
-            const txt = (nom ? "Hola " + nom + ", hablamos de Joyería Suiza, " : "Hola, hablamos de Joyería Suiza, ") + frase + ", tu cotización es " + dinero(saldo) + ". ¿Gustas autorizar?";
-            const u = waUrl(f.tel, txt); if (u) window.open(u, "_blank"); },
+            const txt = (nom ? "Hola " + nom + ", hablamos de Joyería Suiza, " : "Hola, hablamos de Joyería Suiza, ") + frase + ", tu cotización es " + dinero(m.saldo) + ". ¿Gustas autorizar?";
+            const u = waUrl(fo.tel, txt); if (u) window.open(u, "_blank"); },
           nTxt: n + " piezas", multi, borde: multi ? "2px solid #000" : "1px solid #d9d9d6", cabBg: multi ? "#f1f1f1" : "#fff",
           piezas: f.piezas.map((p, i) => Object.assign({}, p, { multi, numTxt: "Pieza " + (i + 1) + " de " + n, sep: i ? "1px dashed #d0d0cc" : "none" })) });
       }) });
@@ -4715,7 +4728,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       f.piezas.forEach(p => {
         if (p.estatus !== "cotizado" || !(habilitado || p.taller === "rosa")) return;
         porAvisar.push({
-          folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, tel: f.tel || "Sin teléfono",
+          folio: f.folioFisico, folioObj: f, ...notasDe(f), cliente: f.cliente, tel: f.tel || "Sin teléfono",
           tienda: (TIENDAS.find(t => t.id === f.tienda) || {}).corto || "—",
           tiendaId: f.tienda,
           taller: p.taller,
