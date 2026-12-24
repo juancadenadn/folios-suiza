@@ -3674,7 +3674,7 @@ class Component extends DCLogic {
         const total = pz.reduce((a, p) => a + (Number(p.precio) || 0), 0);
         const m = montoFolio(f); if (!m.completo) return;
         const saldo = m.saldo;
-        const txt = (nom ? "Hola " + nom + ", hablamos de Joyería Suiza, " : "Hola, hablamos de Joyería Suiza, ") + "te recordamos que falta recoger " + frase + " con el folio " + f.folioFisico + ". Total a deber: " + dinero(saldo) + ".";
+        const txt = (nom ? "Hola " + nom + ", hablamos de Joyería Suiza, " : "Hola, hablamos de Joyería Suiza, ") + "te recordamos que falta recoger " + frase + " con el folio " + f.folioFisico + ". " + (Number(f.anticipo) > 0 ? "Resto por liquidar: " : "Total a deber: ") + dinero(saldo) + ".";
         const u = waUrl(f.tel, txt); if (u) window.open(u, "_blank"); },
       waListo: e => { if (e && e.stopPropagation) e.stopPropagation();
         const nom = nombreCorto(f.cliente);
@@ -3687,7 +3687,7 @@ class Component extends DCLogic {
         const total = pz.reduce((a, p) => a + (Number(p.precio) || 0), 0);
         const m = montoFolio(f); if (!m.completo) return;
         const saldo = m.saldo;
-        const txt = (nom ? "Hola " + nom + ", hablamos de Joyería Suiza, " : "Hola, hablamos de Joyería Suiza, ") + frase + " con el folio " + f.folioFisico + " " + verbo + " para recoger. Total a pagar: " + dinero(saldo) + ".";
+        const txt = (nom ? "Hola " + nom + ", hablamos de Joyería Suiza, " : "Hola, hablamos de Joyería Suiza, ") + frase + " con el folio " + f.folioFisico + " " + verbo + " para recoger. " + (Number(f.anticipo) > 0 ? "Resto por liquidar: " : "Total a pagar: ") + dinero(saldo) + ".";
         const u = waUrl(f.tel, txt);
         if (!u) return;
         window.open(u, "_blank");
