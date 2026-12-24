@@ -3775,6 +3775,7 @@ class Component extends DCLogic {
     const o = [], m = {};
     this.relojesFuera(tid, desdeRevo).sort((a, b) => a.k - b.k).forEach(({ f, p, k }) => {
       if (!m[f.id]) { m[f.id] = { folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, abrir: () => this.abrir(f), dias: this.diasSinMover(f) === 1 ? "1 día sin moverse" : this.diasSinMover(f) + " días sin moverse", piezas: [] }; o.push(m[f.id]); }
+      const gar = p.garantia ? "GARANTÍA · " : "";
       m[f.id].piezas.push({
         listo: k >= 12,
         relojero: TALLER_TXT[p.taller] || "", relBarBg: p.taller === "enrique" ? "#15803d" : "#6d28d9", relojeroBg: (RELOJERO_COLOR[p.taller] || ["#555", "#fff"])[0], relojeroFg: (RELOJERO_COLOR[p.taller] || ["#555", "#fff"])[1],
@@ -3783,8 +3784,8 @@ class Component extends DCLogic {
         ...(p.sinReparacion && p.relojeroTaller
           ? { estadoTxt: "No se puede reparar: viene de vuelta del relojero", estBg: "#b91c1c", estFg: "#fff" }
           : k === 1 && p.relojeroTaller
-          ? { estadoTxt: "Lo tiene el relojero en su taller para pasar costo", estBg: p.taller === "enrique" ? "#15803d" : "#6d28d9", estFg: "#fff" }
-          : { estadoTxt: ETAPAS[k][0], estBg: ETAPAS[k][1], estFg: ETAPAS[k][2] })
+          ? { estadoTxt: gar + "Lo tiene el relojero en su taller para pasar costo", estBg: p.taller === "enrique" ? "#15803d" : "#6d28d9", estFg: "#fff" }
+          : { estadoTxt: gar + ETAPAS[k][0], estBg: p.garantia ? "#b91c1c" : ETAPAS[k][1], estFg: p.garantia ? "#fff" : ETAPAS[k][2] })
       });
     });
     return o;
@@ -5440,7 +5441,8 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
             else if (p.rosaTaller && p.estatus === "esperando_costo") c = { txt: "R · En taller Rosa, pendiente de costo", bg: "#6d28d9", fg: "#fff" };
             else if (p.rosaTaller || ["cotizado", "autorizado", "taller"].indexOf(p.estatus) >= 0) c = { txt: "Trabajándose en Rosa", bg: "#6d28d9", fg: "#fff" };
             else return;
-            piezas.push({ desc: p.desc || p.tipo || "—", montoTxt: p.precio != null ? "Público " + dinero(p.precio) : "", estadoTxt: c.txt, estBg: c.bg, estFg: c.fg });
+            const gar = p.garantia ? "GARANTÍA · " : "";
+            piezas.push({ desc: p.desc || p.tipo || "—", montoTxt: p.precio != null ? "Público " + dinero(p.precio) : "", estadoTxt: gar + c.txt, estBg: p.garantia ? "#b91c1c" : c.bg, estFg: p.garantia ? "#fff" : c.fg });
           });
           if (!piezas.length) return;
           const d = this.diasSinMover(f);
