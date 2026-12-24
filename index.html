@@ -302,6 +302,7 @@
                 <span>{{ f.piezasTxt }}</span>
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;"><sc-for list="{{ f.talleresChips }}" as="tc" hint-placeholder-count="1"><span style="display:inline-flex; align-items:center; gap:6px; background:{{ tc.bg }}; color:{{ tc.fg }}; padding:3px 8px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;">{{ tc.t }}<span style="border-left:1px solid currentColor; padding-left:6px;">{{ tc.n }}</span></span></sc-for></div>
+              <sc-if value="{{ f.hayNotas }}" hint-placeholder-val="{{ false }}"><div title="{{ f.notasUltima }}" style="margin-top:8px; background:#fbefc4; border:1px solid #000; padding:7px 10px; max-width:520px;"><div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">{{ f.notasEtiqueta }}</div><div style="font-size:13.5px; font-weight:600; line-height:1.35; margin-top:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">{{ f.notasUltima }}</div></div></sc-if>
             </div>
             <div style="font-size:12px;">{{ f.tienda }}</div>
             <sc-if value="{{ verCostos }}" hint-placeholder-val="{{ false }}">
@@ -546,6 +547,7 @@
                   <sc-if value="{{ c.esTexto }}" hint-placeholder-val="{{ true }}">
                     <input value="{{ c.valor }}" onChange="{{ c.set }}" placeholder="{{ c.ph }}" style="width:100%; border:1px solid #8a8a8a; padding:9px 11px; font-size:13.5px; background:#fff;" />
                   </sc-if>
+                  <sc-if value="{{ c.esFijo }}" hint-placeholder-val="{{ false }}"><div style="width:100%; box-sizing:border-box; border:1px solid #d9d9d6; background:#f4f4f1; padding:9px 11px; font-size:13.5px; color:#000;">{{ c.valor }}</div></sc-if>
                   <sc-if value="{{ c.esArea }}" hint-placeholder-val="{{ false }}">
                     <textarea value="{{ c.valor }}" onChange="{{ c.set }}" rows="3" placeholder="{{ c.ph }}" style="width:100%; border:1px solid #8a8a8a; padding:9px 11px; font-size:13.5px; line-height:1.5; background:#fff; resize:vertical;"></textarea>
                   </sc-if>
@@ -617,7 +619,8 @@
               <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#666;">{{ f.fecha }} · nota de {{ f.empleada }}</span>
               <span style="margin-left:auto; border:1px solid #000; padding:3px 8px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; font-weight:600;">{{ f.nPiezas }}</span>
             </div>
-                <sc-if value="{{ f.notasAbiertas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.pararNotas }}" style="flex-basis:100%; box-sizing:border-box; background:#fbefc4; border-bottom:1px solid #e6d28a; padding:12px 14px; display:grid; gap:8px; cursor:default;"><sc-for list="{{ f.notasTodas }}" as="nt" hint-placeholder-count="1"><div style="background:#fff; border:1px solid #e6d28a; padding:10px 12px; display:grid; gap:4px;"><div style="font-size:15px; font-weight:600; line-height:1.45; color:#000; text-wrap:pretty;">{{ nt.texto }}</div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#5c4a12;">{{ nt.quien }} · {{ nt.fecha }}</div></div></sc-for></div></sc-if>
+                <sc-if value="{{ f.notasCerradas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.alternarNotas }}" title="{{ f.notasUltima }}" style="flex-basis:100%; box-sizing:border-box; cursor:pointer; background:#fbefc4; border:1px solid #000; padding:10px 14px; display:grid; gap:5px; text-align:left;" style-hover="background:#f7e4a6;"><div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">{{ f.notasEtiqueta }}</div><div style="font-size:14.5px; font-weight:600; line-height:1.4; text-wrap:pretty;">{{ f.notasUltima }}</div><sc-if value="{{ f.notasVarias }}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">{{ f.notasPie }}</div></sc-if></div></sc-if>
+                  <sc-if value="{{ f.notasAbiertas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.pararNotas }}" style="flex-basis:100%; box-sizing:border-box; background:#fbefc4; border-bottom:1px solid #e6d28a; padding:12px 14px; display:grid; gap:8px; cursor:default;"><sc-for list="{{ f.notasTodas }}" as="nt" hint-placeholder-count="1"><div style="background:#fff; border:1px solid #e6d28a; padding:10px 12px; display:grid; gap:4px;"><div style="font-size:15px; font-weight:600; line-height:1.45; color:#000; text-wrap:pretty;">{{ nt.texto }}</div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#5c4a12;">{{ nt.quien }} · {{ nt.fecha }}</div></div></sc-for></div></sc-if>
             <div style="padding:14px; display:flex; gap:20px; flex-wrap:wrap; align-items:flex-end;">
               <div style="flex:1; min-width:240px;">
                 <div style="font-size:14px; font-weight:600;">{{ f.cliente }}</div>
@@ -771,6 +774,7 @@
                     <span style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; font-weight:700;">{{ f.barraTxt }}</span>
                     <button type="button" onClick="{{ f.abrir }}" style="margin-left:auto; border:1px solid {{ f.barraFg }}; background:transparent; color:{{ f.barraFg }}; padding:7px 14px; font-size:11.5px; font-weight:600; cursor:pointer;">Ver folio</button>
                   </div>
+                  <sc-if value="{{ f.notasCerradas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.alternarNotas }}" title="{{ f.notasUltima }}" style="flex-basis:100%; box-sizing:border-box; cursor:pointer; background:#fbefc4; border:1px solid #000; padding:10px 14px; display:grid; gap:5px; text-align:left;" style-hover="background:#f7e4a6;"><div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">{{ f.notasEtiqueta }}</div><div style="font-size:14.5px; font-weight:600; line-height:1.4; text-wrap:pretty;">{{ f.notasUltima }}</div><sc-if value="{{ f.notasVarias }}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">{{ f.notasPie }}</div></sc-if></div></sc-if>
                   <sc-if value="{{ f.notasAbiertas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.pararNotas }}" style="flex-basis:100%; box-sizing:border-box; background:#fbefc4; border-bottom:1px solid #e6d28a; padding:12px 14px; display:grid; gap:8px; cursor:default;"><sc-for list="{{ f.notasTodas }}" as="nt" hint-placeholder-count="1"><div style="background:#fff; border:1px solid #e6d28a; padding:10px 12px; display:grid; gap:4px;"><div style="font-size:15px; font-weight:600; line-height:1.45; color:#000; text-wrap:pretty;">{{ nt.texto }}</div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#5c4a12;">{{ nt.quien }} · {{ nt.fecha }}</div></div></sc-for></div></sc-if>
                   <div style="padding:14px; display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end;">
                     <div style="flex:1; min-width:220px;">
@@ -819,6 +823,7 @@
                     <span style="font-size:14px; font-weight:600;">{{ fo.cliente }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:#555;">{{ fo.fechaFolio }}</span>
                     <sc-if value="{{ fo.multi }}" hint-placeholder-val="{{ false }}"><span style="margin-left:auto; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; background:#000; color:#fff; padding:4px 9px;">{{ fo.nTxt }}</span></sc-if>
                   </div>
+                  <sc-if value="{{ fo.notasCerradas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ fo.alternarNotas }}" title="{{ fo.notasUltima }}" style="flex-basis:100%; box-sizing:border-box; cursor:pointer; background:#fbefc4; border:1px solid #000; padding:10px 14px; display:grid; gap:5px; text-align:left;" style-hover="background:#f7e4a6;"><div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">{{ fo.notasEtiqueta }}</div><div style="font-size:14.5px; font-weight:600; line-height:1.4; text-wrap:pretty;">{{ fo.notasUltima }}</div><sc-if value="{{ fo.notasVarias }}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">{{ fo.notasPie }}</div></sc-if></div></sc-if>
                   <sc-if value="{{ fo.notasAbiertas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ fo.pararNotas }}" style="flex-basis:100%; box-sizing:border-box; background:#fbefc4; border-bottom:1px solid #e6d28a; padding:12px 14px; display:grid; gap:8px; cursor:default;"><sc-for list="{{ fo.notasTodas }}" as="nt" hint-placeholder-count="1"><div style="background:#fff; border:1px solid #e6d28a; padding:10px 12px; display:grid; gap:4px;"><div style="font-size:15px; font-weight:600; line-height:1.45; color:#000; text-wrap:pretty;">{{ nt.texto }}</div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#5c4a12;">{{ nt.quien }} · {{ nt.fecha }}</div></div></sc-for></div></sc-if>
                   <sc-for list="{{ fo.piezas }}" as="p" hint-placeholder-count="1">
                     <div style="padding:14px; border-top:{{ p.sep }}; display:flex; gap:16px; flex-wrap:wrap; align-items:center;" style-hover="background:#f7f7f5;">
@@ -1036,6 +1041,7 @@
                     <span style="font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:#666;">{{ f.fecha }}</span>
                     <span style="margin-left:auto; border:1px solid #000; padding:3px 8px; font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.08em; text-transform:uppercase; font-weight:600;">{{ f.nPiezas }}</span>
                   </div>
+                  <sc-if value="{{ f.notasCerradas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.alternarNotas }}" title="{{ f.notasUltima }}" style="flex-basis:100%; box-sizing:border-box; cursor:pointer; background:#fbefc4; border:1px solid #000; padding:10px 14px; display:grid; gap:5px; text-align:left;" style-hover="background:#f7e4a6;"><div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">{{ f.notasEtiqueta }}</div><div style="font-size:14.5px; font-weight:600; line-height:1.4; text-wrap:pretty;">{{ f.notasUltima }}</div><sc-if value="{{ f.notasVarias }}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">{{ f.notasPie }}</div></sc-if></div></sc-if>
                   <sc-if value="{{ f.notasAbiertas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.pararNotas }}" style="flex-basis:100%; box-sizing:border-box; background:#fbefc4; border-bottom:1px solid #e6d28a; padding:12px 14px; display:grid; gap:8px; cursor:default;"><sc-for list="{{ f.notasTodas }}" as="nt" hint-placeholder-count="1"><div style="background:#fff; border:1px solid #e6d28a; padding:10px 12px; display:grid; gap:4px;"><div style="font-size:15px; font-weight:600; line-height:1.45; color:#000; text-wrap:pretty;">{{ nt.texto }}</div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#5c4a12;">{{ nt.quien }} · {{ nt.fecha }}</div></div></sc-for></div></sc-if>
                   <div style="padding:14px; display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end;">
                     <div style="flex:1; min-width:220px;">
@@ -1077,7 +1083,8 @@
               <span style="font-size:14.5px; font-weight:700;">{{ f.cliente }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:#555;">{{ f.fechaFolio }}</span>
               <button type="button" onClick="{{ f.abrir }}" style="margin-left:auto; border:1.5px solid #fff; background:transparent; color:#fff; padding:7px 14px; font-size:11.5px; font-weight:600; cursor:pointer;" style-hover="background:#fff; color:#15803d;">Ver folio</button>
             </div>
-            <sc-if value="{{ f.notasAbiertas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.pararNotas }}" style="flex-basis:100%; box-sizing:border-box; background:#fbefc4; border-bottom:1px solid #e6d28a; padding:12px 14px; display:grid; gap:8px; cursor:default;"><sc-for list="{{ f.notasTodas }}" as="nt" hint-placeholder-count="1"><div style="background:#fff; border:1px solid #e6d28a; padding:10px 12px; display:grid; gap:4px;"><div style="font-size:15px; font-weight:600; line-height:1.45; color:#000; text-wrap:pretty;">{{ nt.texto }}</div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#5c4a12;">{{ nt.quien }} · {{ nt.fecha }}</div></div></sc-for></div></sc-if>
+            <sc-if value="{{ f.notasCerradas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.alternarNotas }}" title="{{ f.notasUltima }}" style="flex-basis:100%; box-sizing:border-box; cursor:pointer; background:#fbefc4; border:1px solid #000; padding:10px 14px; display:grid; gap:5px; text-align:left;" style-hover="background:#f7e4a6;"><div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">{{ f.notasEtiqueta }}</div><div style="font-size:14.5px; font-weight:600; line-height:1.4; text-wrap:pretty;">{{ f.notasUltima }}</div><sc-if value="{{ f.notasVarias }}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">{{ f.notasPie }}</div></sc-if></div></sc-if>
+                  <sc-if value="{{ f.notasAbiertas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.pararNotas }}" style="flex-basis:100%; box-sizing:border-box; background:#fbefc4; border-bottom:1px solid #e6d28a; padding:12px 14px; display:grid; gap:8px; cursor:default;"><sc-for list="{{ f.notasTodas }}" as="nt" hint-placeholder-count="1"><div style="background:#fff; border:1px solid #e6d28a; padding:10px 12px; display:grid; gap:4px;"><div style="font-size:15px; font-weight:600; line-height:1.45; color:#000; text-wrap:pretty;">{{ nt.texto }}</div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#5c4a12;">{{ nt.quien }} · {{ nt.fecha }}</div></div></sc-for></div></sc-if>
             <div style="padding:14px; display:flex; gap:16px; flex-wrap:wrap; align-items:center;">
               <div style="flex:1; min-width:220px; display:grid; gap:8px;">
                 <sc-if value="{{ f.hayRep }}" hint-placeholder-val="{{ true }}"><div style="font-size:13.5px;">{{ f.piezasTxt }}</div></sc-if>
@@ -1497,6 +1504,7 @@
                     <button type="button" onClick="{{ f.abrir }}" style="margin-left:auto; border:1px solid #000; background:#fff; padding:7px 14px; font-size:11.5px; font-weight:600; cursor:pointer;" style-hover="background:#000; color:#fff;">Ver folio</button>
                     <span style="flex-basis:100%; display:flex; gap:12px; flex-wrap:wrap; align-items:baseline;"><span style="font-size:15px; font-weight:700;">{{ f.cliente }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:#555;">{{ f.fechaFolio }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:13px;">{{ f.tel }}</span></span>
                   </div>
+                  <sc-if value="{{ f.notasCerradas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.alternarNotas }}" title="{{ f.notasUltima }}" style="flex-basis:100%; box-sizing:border-box; cursor:pointer; background:#fbefc4; border:1px solid #000; padding:10px 14px; display:grid; gap:5px; text-align:left;" style-hover="background:#f7e4a6;"><div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">{{ f.notasEtiqueta }}</div><div style="font-size:14.5px; font-weight:600; line-height:1.4; text-wrap:pretty;">{{ f.notasUltima }}</div><sc-if value="{{ f.notasVarias }}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">{{ f.notasPie }}</div></sc-if></div></sc-if>
                   <sc-if value="{{ f.notasAbiertas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.pararNotas }}" style="flex-basis:100%; box-sizing:border-box; background:#fbefc4; border-bottom:1px solid #e6d28a; padding:12px 14px; display:grid; gap:8px; cursor:default;"><sc-for list="{{ f.notasTodas }}" as="nt" hint-placeholder-count="1"><div style="background:#fff; border:1px solid #e6d28a; padding:10px 12px; display:grid; gap:4px;"><div style="font-size:15px; font-weight:600; line-height:1.45; color:#000; text-wrap:pretty;">{{ nt.texto }}</div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#5c4a12;">{{ nt.quien }} · {{ nt.fecha }}</div></div></sc-for></div></sc-if>
                   <sc-for list="{{ f.piezas }}" as="p" hint-placeholder-count="1">
                   <div style="padding:14px; border-top:{{ p.sep }}; display:flex; gap:20px; flex-wrap:wrap; align-items:flex-end;">
@@ -1548,7 +1556,8 @@
                   <sc-if value="{{ f.multi }}" hint-placeholder-val="{{ false }}"><span style="background:#000; color:#fff; font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:4px 9px;">{{ f.nTxt }} · un solo sobre</span></sc-if>
                   <button type="button" onClick="{{ f.abrir }}" style="margin-left:auto; border:1px solid #000; background:#fff; padding:10px 14px; font-size:12px; font-weight:600; cursor:pointer;" style-hover="background:#f0f0f0;">Ver folio</button>
                 </div>
-                <sc-if value="{{ f.notasAbiertas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.pararNotas }}" style="flex-basis:100%; box-sizing:border-box; background:#fbefc4; border-top:1px solid #e6d28a; padding:12px 14px; display:grid; gap:8px; cursor:default;"><sc-for list="{{ f.notasTodas }}" as="nt" hint-placeholder-count="1"><div style="background:#fff; border:1px solid #e6d28a; padding:10px 12px; display:grid; gap:4px;"><div style="font-size:15px; font-weight:600; line-height:1.45; color:#000; text-wrap:pretty;">{{ nt.texto }}</div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#5c4a12;">{{ nt.quien }} · {{ nt.fecha }}</div></div></sc-for></div></sc-if>
+                <sc-if value="{{ f.notasCerradas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.alternarNotas }}" title="{{ f.notasUltima }}" style="flex-basis:100%; box-sizing:border-box; cursor:pointer; background:#fbefc4; border:1px solid #000; padding:10px 14px; display:grid; gap:5px; text-align:left;" style-hover="background:#f7e4a6;"><div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">{{ f.notasEtiqueta }}</div><div style="font-size:14.5px; font-weight:600; line-height:1.4; text-wrap:pretty;">{{ f.notasUltima }}</div><sc-if value="{{ f.notasVarias }}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">{{ f.notasPie }}</div></sc-if></div></sc-if>
+                  <sc-if value="{{ f.notasAbiertas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.pararNotas }}" style="flex-basis:100%; box-sizing:border-box; background:#fbefc4; border-top:1px solid #e6d28a; padding:12px 14px; display:grid; gap:8px; cursor:default;"><sc-for list="{{ f.notasTodas }}" as="nt" hint-placeholder-count="1"><div style="background:#fff; border:1px solid #e6d28a; padding:10px 12px; display:grid; gap:4px;"><div style="font-size:15px; font-weight:600; line-height:1.45; color:#000; text-wrap:pretty;">{{ nt.texto }}</div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#5c4a12;">{{ nt.quien }} · {{ nt.fecha }}</div></div></sc-for></div></sc-if>
                 <sc-for list="{{ f.piezas }}" as="p" hint-placeholder-count="1">
                   <div style="padding:12px 14px; border-top:{{ p.sep }}; display:flex; gap:14px; flex-wrap:wrap; align-items:center;">
                     <div style="flex:1; min-width:220px; display:grid; gap:4px;">
@@ -1681,6 +1690,7 @@
                     <sc-if value="{{ f.multi }}" hint-placeholder-val="{{ false }}"><span style="background:#000; color:#fff; font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:5px 10px;">{{ f.nTxt }} · un solo sobre</span></sc-if>
                     <button type="button" onClick="{{ f.abrir }}" style="margin-left:auto; border:1px solid #000; background:#fff; padding:7px 14px; font-size:11.5px; font-weight:600; cursor:pointer;" style-hover="background:#000; color:#fff;">Ver folio</button>
                   </div>
+                  <sc-if value="{{ f.notasCerradas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.alternarNotas }}" title="{{ f.notasUltima }}" style="flex-basis:100%; box-sizing:border-box; cursor:pointer; background:#fbefc4; border:1px solid #000; padding:10px 14px; display:grid; gap:5px; text-align:left;" style-hover="background:#f7e4a6;"><div style="font-family:'IBM Plex Mono',monospace; font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">{{ f.notasEtiqueta }}</div><div style="font-size:14.5px; font-weight:600; line-height:1.4; text-wrap:pretty;">{{ f.notasUltima }}</div><sc-if value="{{ f.notasVarias }}" hint-placeholder-val="{{ false }}"><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">{{ f.notasPie }}</div></sc-if></div></sc-if>
                   <sc-if value="{{ f.notasAbiertas }}" hint-placeholder-val="{{ false }}"><div onClick="{{ f.pararNotas }}" style="flex-basis:100%; box-sizing:border-box; background:#fbefc4; border-bottom:1px solid #e6d28a; padding:12px 14px; display:grid; gap:8px; cursor:default;"><sc-for list="{{ f.notasTodas }}" as="nt" hint-placeholder-count="1"><div style="background:#fff; border:1px solid #e6d28a; padding:10px 12px; display:grid; gap:4px;"><div style="font-size:15px; font-weight:600; line-height:1.45; color:#000; text-wrap:pretty;">{{ nt.texto }}</div><div style="font-family:'IBM Plex Mono',monospace; font-size:11px; color:#5c4a12;">{{ nt.quien }} · {{ nt.fecha }}</div></div></sc-for></div></sc-if>
                   <sc-for list="{{ f.piezas }}" as="p" hint-placeholder-count="1">
                   <div>
@@ -2653,6 +2663,9 @@ function notasDe(f) {
     notas: rec.slice(0, 3), notasTodas: rec,
     notasAbiertas: !!NOTAS_ABIERTAS[f.id],
     notasVarias: k > 1,
+    notasCerradas: k > 0 && !NOTAS_ABIERTAS[f.id],
+    notasEtiqueta: k === 1 ? "Comentario" : "Último comentario",
+    notasPie: k > 1 ? "+" + (k - 1) + " más · tocar para ver todos" : "Tocar para ver",
     notasBoton: NOTAS_ABIERTAS[f.id] ? (k === 1 ? "Ocultar comentario" : "Ocultar comentarios") : (k === 1 ? "Ver comentario" : "Ver comentarios"),
     alternarNotas: e => { if (e && e.stopPropagation) e.stopPropagation(); NOTAS_ABIERTAS[f.id] = !NOTAS_ABIERTAS[f.id]; if (NOTAS_REFRESH) NOTAS_REFRESH(); },
     pararNotas: e => { if (e && e.stopPropagation) e.stopPropagation(); },
@@ -2705,7 +2718,7 @@ function num(v) { return v === "" || v === null || v === undefined ? null : Numb
 const REVISION = 50;
 
 function pieza(o) {
-  return Object.assign({ tipo: "Joyería", desc: "", kilataje: "", peso: "", marca: "", color: "", trabajo: "", taller: "francisco", costo: null, precio: null, directo: false, estatus: "esperando_costo", devuelta: false, entregadaCliente: false }, o);
+  return Object.assign({ tipo: "Joyería", desc: "", kilataje: "", peso: "", marca: "", color: "", trabajo: "", taller: "francisco", costo: null, precio: null, directo: false, estatus: "esperando_costo", devuelta: false, entregadaCliente: false, detalle: "" }, o);
 }
 
 const SEED = [
@@ -3632,7 +3645,7 @@ class Component extends DCLogic {
     return {
       folio: f.folioFisico, ...notasDe(f), fecha: f.fecha, cliente: f.cliente, tel: f.tel,
       nPiezas: String(f.piezas.length),
-      piezasTxt: f.piezas.map(p => p.desc + (p.kilataje ? " " + p.kilataje : "") + (p.peso ? " " + p.peso + " gr" : "") + (p.marca ? " · " + p.marca : "") + (p.color ? " · " + p.color : "")).join(" · "),
+      piezasTxt: f.piezas.map(p => p.desc + (p.kilataje ? " " + p.kilataje : "") + (p.peso ? " " + p.peso + " gr" : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : "") + (p.color ? " · " + p.color : "")).join(" · "),
       talleresTxt: Object.keys(cuentaTaller).map(k => TALLER_TXT[k] + " " + cuentaTaller[k]).join(" · "),
       talleresChips: Object.keys(cuentaTaller).map(k => {
         const c = ({ francisco: ["#1e3a8a", "#fff"], rosa: ["#9d174d", "#fff"], reloj: ["#065f46", "#fff"], enrique: ["#7c2d12", "#fff"] })[k] || ["#333", "#fff"];
@@ -3765,7 +3778,7 @@ class Component extends DCLogic {
       m[f.id].piezas.push({
         listo: k >= 12,
         relojero: TALLER_TXT[p.taller] || "", relBarBg: p.taller === "enrique" ? "#15803d" : "#6d28d9", relojeroBg: (RELOJERO_COLOR[p.taller] || ["#555", "#fff"])[0], relojeroFg: (RELOJERO_COLOR[p.taller] || ["#555", "#fff"])[1],
-        desc: p.desc + (p.marca ? " · " + p.marca : ""),
+        desc: p.desc + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
         montoTxt: k === 2 && p.costo != null ? "Costo " + dinero(p.costo) : (k >= 3 && k < 10 && p.precio != null ? "Público " + dinero(p.precio) : ""),
         ...(p.sinReparacion && p.relojeroTaller
           ? { estadoTxt: "No se puede reparar: viene de vuelta del relojero", estBg: "#b91c1c", estFg: "#fff" }
@@ -3800,7 +3813,7 @@ class Component extends DCLogic {
     return this.state.folios.filter(f => f.tienda === td && f.fase !== "baja").reduce((a, f) => a + this.cuentaSinReparar(f), 0);
   }
 
-  campo(o) { return Object.assign({ peso: 400, colorEt: "#666", esSelect: false, esTexto: false, esArea: false, esTres: false, esCheck: false, esAnticipo: false, revTxt: "", totTxt: "", revHint: "", aviso: "", marcado: false, span: "auto", movil: "full", ph: "", opciones: [], renglones: [] }, o); }
+  campo(o) { return Object.assign({ peso: 400, colorEt: "#666", esSelect: false, esTexto: false, esFijo: false, esArea: false, esTres: false, esCheck: false, esAnticipo: false, revTxt: "", totTxt: "", revHint: "", aviso: "", marcado: false, span: "auto", movil: "full", ph: "", opciones: [], renglones: [] }, o); }
 
   /* Autorizado de entrada: el cliente no quiso cotización, la pieza se manda al
      taller de una vez y el precio público se captura antes de entregar. */
@@ -3952,13 +3965,14 @@ class Component extends DCLogic {
         this.campo({ etiqueta: "Taller asignado", valor: p.taller, set: this.setPiezaNueva(i, "taller"), esSelect: true, movil: "par", opciones: TALLERES.filter(t => p.tipo === "Relojería" ? esRelojero(t.v) : !esRelojero(t.v)) }),
         /* La descripción es lo que más se escribe de la pieza, así que se le
            dan dos columnas y los otros dos datos van a su derecha. */
-        this.campo({ etiqueta: "Pieza y descripción", valor: p.desc, set: this.setPiezaNueva(i, "desc"), esTexto: true, ph: "Cadena, pulsera, anillo…", span: "1 / 3" }),
+        p.tipo === "Relojería" ? this.campo({ etiqueta: "Pieza", valor: "Reloj", esFijo: true, span: "1 / 2" }) : this.campo({ etiqueta: "Pieza y descripción", valor: p.desc, set: this.setPiezaNueva(i, "desc"), esTexto: true, ph: "Cadena, pulsera, anillo…", span: "1 / 3" }),
         p.tipo === "Relojería"
-          ? this.campo({ etiqueta: "Marca", valor: p.marca, set: this.setPiezaNueva(i, "marca"), esTexto: true, ph: "Citizen", movil: "par", span: "3 / 4" })
+          ? this.campo({ etiqueta: "Marca", valor: p.marca, set: this.setPiezaNueva(i, "marca"), esTexto: true, ph: "Citizen", movil: "par", span: "2 / 3" })
           : this.campo({ etiqueta: "Kilataje o metal", valor: p.kilataje, set: this.setPiezaNueva(i, "kilataje"), esTexto: true, ph: "14k", movil: "par", span: "3 / 4" }),
         p.tipo === "Relojería"
-          ? this.campo({ etiqueta: "Color", valor: p.color, set: this.setPiezaNueva(i, "color"), esTexto: true, ph: "Dorado", movil: "par", span: "4 / 5" })
+          ? this.campo({ etiqueta: "Color", valor: p.color, set: this.setPiezaNueva(i, "color"), esTexto: true, ph: "Dorado", movil: "par", span: "3 / 4" })
           : this.campo({ etiqueta: "Peso (gramos)", valor: p.peso, set: this.setPiezaNueva(i, "peso"), esTexto: true, ph: "12.4", movil: "par", span: "4 / 5" }),
+        p.tipo === "Relojería" ? this.campo({ etiqueta: "Detalle", valor: p.detalle || "", set: this.setPiezaNueva(i, "detalle"), esTexto: true, ph: "Correa café, extensible dorado, plateado…", span: "1 / -1" }) : null,
         this.campo({
           etiqueta: "Trabajo solicitado · un renglón por trabajo", esTres: true, span: "1 / -1",
           renglones: [0, 1, 2].map(k => ({
@@ -3995,7 +4009,7 @@ class Component extends DCLogic {
       tienda: n.tienda, anticipo: antTotal, notas: n.notas,
       empleada: this.yo(),
       fase: (n.tienda === "t1" || n.piezas.every(p => p.taller === "rosa")) ? "proceso" : "pendiente_salida", entrega: null,
-      piezas: n.piezas.map((p, j) => pieza({ id: fid + "p" + j, tipo: p.tipo, desc: p.desc, kilataje: p.kilataje, peso: p.peso, marca: p.marca, color: p.color, trabajo: p.trabajo, taller: p.taller, costo: null, precio: num(p.precio), directo: !!p.directo, revision: p.tipo === "Relojería" && !!p.revision })),
+      piezas: n.piezas.map((p, j) => pieza({ id: fid + "p" + j, tipo: p.tipo, desc: p.tipo === "Relojería" ? "Reloj" : p.desc, kilataje: p.kilataje, peso: p.peso, marca: p.marca, color: p.color, detalle: p.tipo === "Relojería" ? (p.detalle || "").trim() : "", trabajo: p.trabajo, taller: p.taller, costo: null, precio: num(p.precio), directo: !!p.directo, revision: p.tipo === "Relojería" && !!p.revision })),
       historial: [{ fecha: hoy(), usuario: this.state.sesion ? this.state.sesion.nombre : "—", texto: "Folio dado de alta con " + n.piezas.length + (n.piezas.length === 1 ? " pieza." : " piezas.") }]
     };
     if ((n.notas || "").trim()) f.historial.push({ fecha: hoy(), usuario: this.state.sesion ? this.state.sesion.nombre : "—", texto: "Nota del alta: " + n.notas.trim(), manual: true });
@@ -4074,7 +4088,7 @@ class Component extends DCLogic {
         falta: p.directo && (p.costo == null || p.precio == null)
           ? (lider ? "Autorizado de entrada: captura costo y precio público antes de entregarle al cliente." : "Autorizado de entrada. Falta que el líder capture el costo y el precio público.")
           : (p.estatus === "esperando_costo" && (p.costo == null || p.precio == null) ? (lider ? "Captura costo y precio para poder cotizarla." : "Falta que el líder capture el costo del joyero.") : ""),
-        resumen: p.tipo + (p.marca ? " · " + p.marca : "") + (p.color ? " · " + p.color : "") + (p.kilataje ? " · " + p.kilataje : "") + (p.peso ? " · " + p.peso + " gr" : "") + " · " + TALLER_TXT[p.taller] + " · " + (p.trabajo || "sin trabajo anotado"),
+        resumen: p.tipo + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : "") + (p.color ? " · " + p.color : "") + (p.kilataje ? " · " + p.kilataje : "") + (p.peso ? " · " + p.peso + " gr" : "") + " · " + TALLER_TXT[p.taller] + " · " + (p.trabajo || "sin trabajo anotado"),
         campos: !soloLider ? [] : [
           lider ? this.campo({ etiqueta: "Costo joyero", valor: d.costo, set: setP("costo"), esTexto: true, ph: p.costo != null ? "Actual " + dinero(p.costo) : "0" }) : null,
           this.campo({ etiqueta: "Precio público", valor: d.precio, set: setP("precio"), esTexto: true, ph: p.precio != null ? "Actual " + dinero(p.precio) : "0" }),
@@ -4227,7 +4241,7 @@ class Component extends DCLogic {
       /* Si el folio lleva piezas no autorizadas, la entrega no se cierra hasta
          que la empleada confirma que también le regresó esas piezas al
          cliente: si no, se quedan en la tienda y nadie las reclama. */
-      noAutorizadas: noAut.map(p => p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "")).join(" · "),
+      noAutorizadas: noAut.map(p => p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : "")).join(" · "),
       hayNoAutorizadas: noAut.length > 0 && f.fase === "avisado",
       textoNoAut: noAut.length === 1
         ? "Confirmo que también le regresé al cliente la pieza que no autorizó, sin reparar."
@@ -4468,7 +4482,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
     if (Array.isArray(v.porCotizarTienda)) v.porCotizarTienda = v.porCotizarTienda.map(td => Object.assign({}, td, { tipos: plegar(td.tipos, "cot:" + td.tienda) }));
     if (Array.isArray(v.porCotizarTienda)) v.porCotizarTienda = v.porCotizarTienda.map(td => Object.assign({}, td, { tipos: (td.tipos || []).map(g => {
       const orden = [], mapa = {};
-      (g.piezas || []).forEach(p => { const k = p.folio; if (!mapa[k]) { mapa[k] = { folio: p.folio, cliente: p.cliente, fechaFolio: p.fechaFolio, tienda: p.tienda, abrir: p.abrir, piezas: [], hayNotas: p.hayNotas, notas: p.notas, notasTit: p.notasTit, notasMas: p.notasMas, notasMasTxt: p.notasMasTxt, notasBoton: p.notasBoton, alternarNotas: p.alternarNotas, notasAbiertas: p.notasAbiertas, notasTodas: p.notasTodas, notasUltima: p.notasUltima, pararNotas: p.pararNotas }; orden.push(mapa[k]); } mapa[k].piezas.push(p); });
+      (g.piezas || []).forEach(p => { const k = p.folio; if (!mapa[k]) { mapa[k] = { folio: p.folio, cliente: p.cliente, fechaFolio: p.fechaFolio, tienda: p.tienda, abrir: p.abrir, piezas: [], hayNotas: p.hayNotas, notas: p.notas, notasTit: p.notasTit, notasMas: p.notasMas, notasMasTxt: p.notasMasTxt, notasBoton: p.notasBoton, alternarNotas: p.alternarNotas, notasAbiertas: p.notasAbiertas, notasTodas: p.notasTodas, notasUltima: p.notasUltima, notasCerradas: p.notasCerradas, notasEtiqueta: p.notasEtiqueta, notasPie: p.notasPie, notasVarias: p.notasVarias, pararNotas: p.pararNotas }; orden.push(mapa[k]); } mapa[k].piezas.push(p); });
       const folios = orden.map(f => {
         const n = f.piezas.length, multi = n > 1;
         /* Lunes es el día cargado: cada pieza dice de un vistazo si ya tiene
@@ -4494,7 +4508,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
     }) }));
     if (Array.isArray(v.porAvisarTaller)) v.porAvisarTaller = v.porAvisarTaller.map(g => {
       const orden = [], mapa = {};
-      (g.piezas || []).forEach(p => { const k = p.folio + "|" + p.tienda; if (!mapa[k]) { mapa[k] = { folio: p.folio, folioObj: p.folioObj, anticipoNum: p.anticipoNum, cliente: p.cliente, fechaFolio: p.fechaFolio, tel: p.tel, tienda: p.tienda, abrir: p.abrir, piezas: [], hayNotas: p.hayNotas, notas: p.notas, notasTit: p.notasTit, notasMas: p.notasMas, notasMasTxt: p.notasMasTxt, notasBoton: p.notasBoton, alternarNotas: p.alternarNotas, notasAbiertas: p.notasAbiertas, notasTodas: p.notasTodas, notasUltima: p.notasUltima, pararNotas: p.pararNotas }; orden.push(mapa[k]); } mapa[k].piezas.push(p); });
+      (g.piezas || []).forEach(p => { const k = p.folio + "|" + p.tienda; if (!mapa[k]) { mapa[k] = { folio: p.folio, folioObj: p.folioObj, anticipoNum: p.anticipoNum, cliente: p.cliente, fechaFolio: p.fechaFolio, tel: p.tel, tienda: p.tienda, abrir: p.abrir, piezas: [], hayNotas: p.hayNotas, notas: p.notas, notasTit: p.notasTit, notasMas: p.notasMas, notasMasTxt: p.notasMasTxt, notasBoton: p.notasBoton, alternarNotas: p.alternarNotas, notasAbiertas: p.notasAbiertas, notasTodas: p.notasTodas, notasUltima: p.notasUltima, notasCerradas: p.notasCerradas, notasEtiqueta: p.notasEtiqueta, notasPie: p.notasPie, notasVarias: p.notasVarias, pararNotas: p.pararNotas }; orden.push(mapa[k]); } mapa[k].piezas.push(p); });
       return Object.assign({}, g, { folios: orden.map(f => {
         const n = f.piezas.length, multi = n > 1;
         return Object.assign(f, { puedeWaCot: !!waUrl(f.tel, "x") && montoFolio(f.folioObj || f).completo,
@@ -4577,7 +4591,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         porCotizar.push({
           folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, tipo: p.tipo, taller: p.taller, tiendaId: f.tienda,
           tienda: (TIENDAS.find(t => t.id === f.tienda) || {}).corto || "—",
-          desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+          desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
           detalle: p.tipo + (p.peso ? " · " + p.peso + " gr" : "") + (p.color ? " · " + p.color : "") + " · " + TALLER_TXT[p.taller],
           trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
           costo, precio, setCosto: setD("costo"), setPrecio: setD("precio"), com, setCom: setD("com"), comAbierto: !!(s.comAbierto || {})[p.id] || com !== "", comCerrado: !(s.comAbierto || {})[p.id] && com === "", abrirCom: () => this.setState(st => ({ comAbierto: Object.assign({}, st.comAbierto, { [p.id]: true }) })),
@@ -4633,7 +4647,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
               ? self.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { rosaTaller: false }), "Pieza “" + p.desc + "”: Rosa la regresó de su taller.")
               : self.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { rosaTaller: true }), "Pieza “" + p.desc + "”: Rosa se la llevó a su taller para analizar y pasar costo."),
             folio: f.folioFisico, ...notasDe(f), cliente: f.cliente,
-            desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+            desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
             detalle: p.tipo + (p.peso ? " · " + p.peso + " gr" : "") + (p.color ? " · " + p.color : ""),
             trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
             costo, precio, setCosto: setD("costo"), setPrecio: setD("precio"), com, setCom: setD("com"), comAbierto: !!(s.comAbierto || {})[p.id] || com !== "", comCerrado: !(s.comAbierto || {})[p.id] && com === "", abrirCom: () => self.setState(st => ({ comAbierto: Object.assign({}, st.comAbierto, { [p.id]: true }) })),
@@ -4658,7 +4672,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
        la tienda solo los ve para saber qué está esperando. */
     const esperaCosto = !this.verTodo() ? visibles.filter(f => f.fase !== "baja" && f.fase !== "entregado" && f.fase !== "pendiente_salida" && f.fase !== "traslado" && f.piezas.some(p => p.tipo === "Relojería" && !p.costoEnviado && p.estatus === "esperando_costo")).map(f => ({
       folio: f.folioFisico, cliente: f.cliente, abrir: () => this.abrir(f),
-      desc: f.piezas.filter(p => p.tipo === "Relojería" && !p.costoEnviado && p.estatus === "esperando_costo").map(p => p.desc + (p.marca ? " · " + p.marca : "")).join(" · "),
+      desc: f.piezas.filter(p => p.tipo === "Relojería" && !p.costoEnviado && p.estatus === "esperando_costo").map(p => p.desc + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : "")).join(" · "),
       relojero: f.piezas.some(p => p.tipo === "Relojería" && !p.costoEnviado && p.estatus === "esperando_costo" && p.relojeroTaller),
       dias: this.diasSinMover(f) === 1 ? "1 día sin moverse" : this.diasSinMover(f) + " días sin moverse"
     })) : [];
@@ -4675,7 +4689,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
           items.push({
             folio: f.folioFisico, ...notasDe(f), cliente: f.cliente,
             noRepara: () => self.marcarNoReparable(f, p),
-            desc: p.desc + (p.marca ? " · " + p.marca : "") + (p.color ? " · " + p.color : ""),
+            desc: p.desc + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : "") + (p.color ? " · " + p.color : ""),
             trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
             precio, com, setCom: setD("com"), comAbierto: !!(s.comAbierto || {})[p.id] || com !== "", comCerrado: !(s.comAbierto || {})[p.id] && com === "", abrirCom: () => self.setState(st => ({ comAbierto: Object.assign({}, st.comAbierto, { [p.id]: true }) })),
             costoTxt: p.costo == null ? "—" : dinero(p.costo),
@@ -4711,7 +4725,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
           multi: n > 1,
           numTxt: n > 1 ? "Pieza " + (i + 1) + " de " + n : "",
           sep: i ? "1px dashed #d0d0cc" : "none",
-          desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+          desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
           trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
           precio: p.precio ? "Pre autorizada en " + dinero(p.precio) : "Pre autorizada · sin cotizar",
           tallerTxt: TALLER_TXT[p.taller] || "",
@@ -4732,7 +4746,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
           tienda: (TIENDAS.find(t => t.id === f.tienda) || {}).corto || "—",
           tiendaId: f.tienda,
           taller: p.taller,
-          desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+          desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
           detalle: p.tipo + (p.peso ? " · " + p.peso + " gr" : "") + (p.color ? " · " + p.color : "") + " · " + TALLER_TXT[p.taller],
           trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
           precio: dinero(p.precio), precioNum: Number(p.precio) || 0, anticipoNum: Number(f.anticipo) || 0,
@@ -4776,7 +4790,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         piezas: pzs.map((p, i) => ({
           numTxt: n > 1 ? "Pieza " + (i + 1) + " de " + n : "",
           sep: i ? "1px dashed #d0d0cc" : "none",
-          desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+          desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
           detalle: p.tipo + (p.peso ? " · " + p.peso + " gr" : "") + (p.color ? " · " + p.color : ""),
           trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado"
         })),
@@ -4869,7 +4883,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         if ((p.estatus === "autorizado" && p.taller === "rosa") || sinRep) {
           porRosa.push({ sinRep, conRep: !sinRep,
             folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, tienda, tiendaId: f.tienda,
-            desc: etiquetaGarantia(p) + p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+            desc: etiquetaGarantia(p) + p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
             trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
             abrir: () => this.abrir(f),
             recibir: e => { if (e && e.stopPropagation) e.stopPropagation(); if (sinRep) this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { regresoRosa: true }), "Pieza “" + p.desc + "”: recibida de Taller Rosa sin reparar (el cliente no autorizó). Lista para regresarla al cliente."); else this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { estatus: "reparado" }), "Pieza “" + p.desc + "”: recibida de Taller Rosa, reparada."); }
@@ -4885,7 +4899,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
           if (p.estatus === "rechazado" && !p.devuelta && f.tienda !== "t1" && p.taller !== "rosa") {
             const av = this.avisoHermanas(f, p);
             porDevolver.push({
-              folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, tienda, tiendaId: f.tienda, desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+              folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, tienda, tiendaId: f.tienda, desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
               aviso: av, hayAviso: !!av,
               quien: (s.draftSalida["dev" + p.id] || {}).quien || "",
               setQuien: e => { const v = e.target.value; this.setState(st => ({ draftSalida: Object.assign({}, st.draftSalida, { ["dev" + p.id]: { quien: v } }) })); },
@@ -4907,7 +4921,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
               com: fcom, comAbierto: fabierto, comCerrado: !fabierto,
               abrirCom: e => { if (e && e.stopPropagation) e.stopPropagation(); this.setState(st => ({ comAbierto: Object.assign({}, st.comAbierto, { ["frc" + p.id]: true }) })); },
               setCom: e => { const v = e.target.value; this.setState(st => ({ draftSalida: Object.assign({}, st.draftSalida, { ["frc" + p.id]: { com: v } }) })); },
-              desc: etiquetaGarantia(p) + p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+              desc: etiquetaGarantia(p) + p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
               trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
               quien: dq, parar: e => e.stopPropagation(),
               setQuien: e => { const v = e.target.value; this.setState(st => ({ draftSalida: Object.assign({}, st.draftSalida, { ["frn" + p.id]: { quien: v } }) })); },
@@ -4931,7 +4945,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
               entLabel: p.garantia && p.estatus === "autorizado" ? "Entregar garantía al relojero" : "Entregar al relojero",
               entBg: p.garantia && p.estatus === "autorizado" ? "#b91c1c" : "#000",
               folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, tienda, tiendaId: f.tienda,
-              desc: etiquetaGarantia(p) + p.desc + (p.marca ? " · " + p.marca : "") + (p.color ? " · " + p.color : ""),
+              desc: etiquetaGarantia(p) + p.desc + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : "") + (p.color ? " · " + p.color : ""),
               trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
               quien: de, parar: e => e.stopPropagation(),
               setQuien: e => { const v = e.target.value; this.setState(st => ({ draftSalida: Object.assign({}, st.draftSalida, { ["eqz" + p.id]: { quien: v } }) })); },
@@ -4955,7 +4969,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
               entregaQzTxt: fQz ? "Se le entregó el " + fechaCorta(fQz) : "",
               diasQzTxt: dQz === null ? "" : dQz === 0 ? "hoy" : dQz === 1 ? "hace 1 día" : "hace " + dQz + " días",
               folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, tienda, tiendaId: f.tienda,
-              desc: etiquetaGarantia(p) + p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+              desc: etiquetaGarantia(p) + p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
               trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
               quien: dqz, parar: e => e.stopPropagation(),
               setQuien: e => { const v = e.target.value; this.setState(st => ({ draftSalida: Object.assign({}, st.draftSalida, { ["qz" + p.id]: { quien: v } }) })); },
@@ -4990,7 +5004,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
           tienda: (TIENDAS.find(t => t.id === f.tienda) || {}).nombre || "—", tiendaId: f.tienda,
           piezasTxt: this.vivas(f).map(p => p.desc + (p.kilataje ? " " + p.kilataje : "") + (p.marca ? " " + p.marca : "") + (p.sinReparacion ? " (NO SE PUEDE REPARAR)" : "")).join(" · "),
           piezasL: f.piezas.filter(p => p.estatus === "reparado" || p.estatus === "rechazado").map(p => ({
-            txt: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+            txt: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
             tag: p.sinReparacion ? "No se puede reparar" : p.estatus === "rechazado" ? "No autorizó" : "Reparada",
             tagBg: p.estatus === "rechazado" || p.sinReparacion ? "#b91c1c" : "#15803d", tagFg: "#fff"
           })),
@@ -5026,7 +5040,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
             : "Guárdala aquí: se va junto con las demás piezas del folio cuando terminen.",
           avisoBg: listo ? "#dcfce7" : "#fef3c7", avisoFg: listo ? "#14532d" : "#78350f",
           piezas: f.piezas.filter(p => p.estatus !== "baja").map(p => ({
-            desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+            desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
             motivo: p.sinReparacion && p.obsCot ? p.obsCot : "",
             hayMotivo: !!(p.sinReparacion && p.obsCot),
             estTxt: p.sinReparacion ? "No se puede reparar · $0" : p.directo && p.estatus === "esperando_costo" ? "Autorizado de entrada" : (P_TXT[p.estatus] || p.estatus),
@@ -5053,7 +5067,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
           const lista = p.taller === "rosa" ? !enRosa : (f.tienda === "t1" || (p.devuelta && !porRecibirT));
           const av = self.avisoHermanas(f, p);
           items.push({
-            fid: f.id, folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : ""),
+            fid: f.id, folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, desc: p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
             aviso: av, hayAviso: !!av,
             lista, enRosa, porRecibirT, esperando: !lista && !enRosa && !porRecibirT, abrir: () => self.abrir(f),
             recibirT: () => self.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { recibidaTienda: true }), "Pieza “" + p.desc + "” recibida en tienda sin reparar (el cliente no autorizó). Lista para regresarla al cliente."),
@@ -5077,7 +5091,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       const sinPP = p.estatus === "esperando_costo";
       return {
         fid: f.id, folio: f.folioFisico, cliente: f.cliente, fechaFolio: f.fecha ? "Folio del " + fechaCorta(f.fecha) : "", abrir: () => this.abrir(f),
-        desc: p.desc + (p.marca ? " · " + p.marca : ""),
+        desc: p.desc + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
         montoTxt: [p.costo != null ? "Costo " + dinero(p.costo) : "", !sinPP && p.precio != null ? "Público " + dinero(p.precio) : ""].filter(Boolean).join(" · "),
         sinPP, estadoTxt: sinPP ? "Falta precio público" : "Esperando autorización",
         estBg: sinPP ? "#eab308" : "#fef3c7", estFg: sinPP ? "#000" : "#78350f",
