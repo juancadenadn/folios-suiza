@@ -20,10 +20,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <style>
 @keyframes parpadeoRelojes { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
-@keyframes caerNieve { 0% { transform: translateY(-5vh); } 100% { transform: translateY(110vh) translateX(28px); } }
-.nieve { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
-.nieve span { position:absolute; top:-12px; border-radius:50%; background:#fff; animation: caerNieve linear infinite; }
-@media (prefers-reduced-motion: reduce) { .nieve { display:none; } }
+@keyframes estalla { 0% { transform: scale(0.1); opacity:0; } 6% { opacity:1; } 30% { transform: scale(1); opacity:1; } 100% { transform: scale(1.3); opacity:0; } }
+.fuegos { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+.fuegos .est { position:absolute; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:var(--c); box-shadow: 0 -34px var(--c), 24px -24px var(--d), 34px 0 var(--c), 24px 24px #fff, 0 34px var(--c), -24px 24px var(--d), -34px 0 var(--c), -24px -24px #fff; opacity:0; animation: estalla linear infinite; }
+@media (prefers-reduced-motion: reduce) { .fuegos { display:none; } }
 .banner-relojes { animation: parpadeoRelojes 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .banner-relojes { animation: none; } }
 @keyframes parpadeoListos { 0%, 100% { background-color: #ffedd5; } 50% { background-color: #fed7aa; } }
@@ -89,14 +89,14 @@
 </sc-if>
 
 <sc-if value="{{ noSesion }}" hint-placeholder-val="{{ true }}">
-  <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; position:relative; overflow:hidden; background:linear-gradient(160deg, #4a6356 0%, #557061 45%, #7d5a5a 100%);">
-    <div class="nieve" aria-hidden="true"><span style="left:41%; width:6px; height:6px; opacity:0.5; animation-duration:15s; animation-delay:-1s;"></span><span style="left:68%; width:5px; height:5px; opacity:0.5; animation-duration:14s; animation-delay:-18s;"></span><span style="left:64%; width:6px; height:6px; opacity:0.7; animation-duration:9s; animation-delay:-2s;"></span><span style="left:53%; width:5px; height:5px; opacity:0.85; animation-duration:12s; animation-delay:-2s;"></span><span style="left:54%; width:5px; height:5px; opacity:0.5; animation-duration:18s; animation-delay:-3s;"></span><span style="left:80%; width:5px; height:5px; opacity:0.7; animation-duration:18s; animation-delay:-18s;"></span><span style="left:6%; width:6px; height:6px; opacity:0.5; animation-duration:9s; animation-delay:-17s;"></span><span style="left:37%; width:9px; height:9px; opacity:0.5; animation-duration:11s; animation-delay:-17s;"></span><span style="left:73%; width:7px; height:7px; opacity:0.5; animation-duration:17s; animation-delay:-5s;"></span><span style="left:74%; width:6px; height:6px; opacity:0.85; animation-duration:14s; animation-delay:-3s;"></span><span style="left:91%; width:5px; height:5px; opacity:0.85; animation-duration:18s; animation-delay:-1s;"></span><span style="left:26%; width:9px; height:9px; opacity:0.7; animation-duration:17s; animation-delay:-13s;"></span><span style="left:59%; width:9px; height:9px; opacity:0.5; animation-duration:14s; animation-delay:-9s;"></span><span style="left:23%; width:6px; height:6px; opacity:0.7; animation-duration:10s; animation-delay:-18s;"></span><span style="left:67%; width:9px; height:9px; opacity:0.7; animation-duration:14s; animation-delay:-14s;"></span><span style="left:77%; width:5px; height:5px; opacity:0.7; animation-duration:10s; animation-delay:-16s;"></span><span style="left:21%; width:7px; height:7px; opacity:0.7; animation-duration:11s; animation-delay:-15s;"></span><span style="left:5%; width:5px; height:5px; opacity:0.7; animation-duration:17s; animation-delay:-18s;"></span><span style="left:43%; width:7px; height:7px; opacity:0.85; animation-duration:18s; animation-delay:-15s;"></span><span style="left:58%; width:5px; height:5px; opacity:0.7; animation-duration:10s; animation-delay:-8s;"></span><span style="left:89%; width:5px; height:5px; opacity:0.85; animation-duration:9s; animation-delay:-9s;"></span><span style="left:73%; width:9px; height:9px; opacity:0.85; animation-duration:13s; animation-delay:-12s;"></span></div>
+  <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; position:relative; overflow:hidden; background:linear-gradient(160deg, #0b1026 0%, #1b2450 50%, #3b2a5c 100%);">
+    <div class="fuegos" aria-hidden="true"><span class="est" style="top:8%; left:10%; animation-duration:2.8s; animation-delay:0s; --c:#ffd166; --d:#ff6b9a;"></span><span class="est" style="top:14%; left:72%; animation-duration:3.4s; animation-delay:-1.2s; --c:#7fdbff; --d:#ffd166;"></span><span class="est" style="top:9%; left:58%; animation-duration:2.6s; animation-delay:-2.1s; --c:#ff6b9a; --d:#b8f2e6;"></span><span class="est" style="top:82%; left:14%; animation-duration:3.1s; animation-delay:-0.6s; --c:#ffd166; --d:#ffffff;"></span><span class="est" style="top:88%; left:60%; animation-duration:2.9s; animation-delay:-1.8s; --c:#b8f2e6; --d:#7fdbff;"></span><span class="est" style="top:20%; left:86%; animation-duration:3.6s; animation-delay:-2.6s; --c:#ff9f1c; --d:#ffd166;"></span><span class="est" style="top:76%; left:88%; animation-duration:2.4s; animation-delay:-0.3s; --c:#ffffff; --d:#7fdbff;"></span></div>
     <div style="position:relative; z-index:1; width:100%; max-width:430px; background:#fff; border-radius:26px; box-shadow:0 20px 56px rgba(0,0,0,0.35); overflow:hidden;">
-      <div style="height:14px; background:repeating-linear-gradient(-45deg, #c96a6a 0 14px, #fff 14px 28px, #7fa68c 28px 42px, #fff 42px 56px);"></div>
+      <div style="height:14px; background:repeating-linear-gradient(90deg, #d4af37 0 18px, #1f2937 18px 36px, #c0c0c0 36px 54px, #1f2937 54px 72px);"></div>
       <div style="padding:32px 30px 26px; background:#fafafa; border-bottom:1px solid #eee;">
         <div style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase; color:#888;">{{ fechaLogin }}</div>
         <div style="font-size:32px; font-weight:700; letter-spacing:-0.025em; color:#000; margin-top:9px; line-height:1.1;">{{ saludoLogin }}</div>
-        <div style="font-size:14.5px; color:#555; margin-top:7px; line-height:1.5;">Folios de reparación 🎄</div>
+        <div style="font-size:14.5px; color:#555; margin-top:7px; line-height:1.5;">Folios de reparación 🎆</div>
       </div>
       <div style="padding:26px 28px 30px;">
         <div style="font-size:14.5px; color:#444; line-height:1.5; margin-bottom:20px;">Entra con tu usuario para ver los pendientes de tu tienda.</div>
@@ -2568,8 +2568,8 @@ const TIENDAS = [
 const TALLERES = [
   { v: "francisco", t: "Joyería — Francisco" },
   { v: "rosa", t: "Joyería — Rosa" },
-  { v: "reloj", t: "Relojería — Quezada" },
-  { v: "enrique", t: "Relojería — Enrique" }
+  { v: "enrique", t: "Relojería — Enrique" },
+  { v: "reloj", t: "Relojería — Quezada" }
 ];
 const TALLER_TXT = { francisco: "Francisco", rosa: "Rosa", reloj: "Quezada", enrique: "Enrique" };
 /* Dos relojeros con el mismo proceso: "reloj" (Quezada) y "enrique". Los botones y
@@ -5425,7 +5425,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
           listosTxt: nL + (nL === 1 ? " reloj listo" : " relojes listos") + " · no han venido por " + (nL === 1 ? "él" : "ellos"),
           alternarListos: () => this.setState(st => ({ bitListos: Object.assign({}, st.bitListos || {}, { [td.id]: !(st.bitListos || {})[td.id] }) })) };
       }),
-      botonesBitRel: [{ k: "", t: "Todos", n: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).reduce((b, r) => b + r.piezas.length, 0), 0), c: ["#000", "#fff"] }, { k: "reloj", t: "Quezada", n: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).reduce((b, r) => b + r.piezas.filter(q => q.relojero === "Quezada").length, 0), 0), c: RELOJERO_COLOR.reloj }, { k: "enrique", t: "Enrique", n: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).reduce((b, r) => b + r.piezas.filter(q => q.relojero === "Enrique").length, 0), 0), c: RELOJERO_COLOR.enrique }].map(o => ({
+      botonesBitRel: [{ k: "", t: "Todos", n: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).reduce((b, r) => b + r.piezas.length, 0), 0), c: ["#000", "#fff"] }, { k: "enrique", t: "Enrique", n: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).reduce((b, r) => b + r.piezas.filter(q => q.relojero === "Enrique").length, 0), 0), c: RELOJERO_COLOR.enrique }, { k: "reloj", t: "Quezada", n: TIENDAS.reduce((a, td) => a + this.relojesLista(td.id, true).reduce((b, r) => b + r.piezas.filter(q => q.relojero === "Quezada").length, 0), 0), c: RELOJERO_COLOR.reloj }].map(o => ({
         label: o.t + " · " + o.n, bg: (s.bitRel || "") === o.k ? o.c[0] : "#fff", fg: (s.bitRel || "") === o.k ? o.c[1] : o.c[0], go: () => this.setState({ bitRel: o.k }) })),
       porPrecioPublico, sinPrecioPublico: porPrecioPublico.length === 0,
       esperaCosto, hayEsperaCosto: esperaCosto.length > 0, nEsperaCosto: String(esperaCosto.length),
