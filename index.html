@@ -4431,8 +4431,13 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
   }
 
   darDeBaja() {
-    this.actualiza(this.state.detalleId, f => Object.assign(this.registrar(f, "Folio dado de baja por el líder."), { fase: "baja" }));
-    this.setState({ msgDetalle: "Folio dado de baja." });
+    const id = this.state.detalleId;
+    const txt = window.prompt("¿Por qué das de baja este folio?\n\nEl motivo queda anexado en el historial del folio.", "");
+    if (txt === null) return;
+    const motivo = txt.trim();
+    if (!motivo) { this.setState({ msgDetalle: "No se dio de baja: falta escribir el motivo." }); return; }
+    this.actualiza(id, f => Object.assign(this.registrar(f, "Folio dado de baja por el líder. Motivo: " + motivo + "."), { fase: "baja" }));
+    this.setState({ msgDetalle: "Folio dado de baja. Motivo anexado." });
   }
 
   tarjetaRecibir(f) {
