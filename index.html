@@ -3362,7 +3362,7 @@ class Component extends DCLogic {
       return r ? r + ", y el cliente no ha pasado a recoger."
                : "Ya se le avisó al cliente y no ha pasado a recoger.";
     }
-    const rosa = v.filter(p => p.taller === "rosa" && p.estatus === "esperando_costo" && !p.salidaRosa);
+    const rosa = v.filter(p => p.taller === "rosa" && (p.estatus === "esperando_costo" || p.garantia) && !p.salidaRosa);
     if (rosa.length) return "Falta llevar " + (rosa.length === 1 ? "la pieza" : rosa.length + " piezas") + " con Rosa.";
     const sinCosto = v.filter(p => p.estatus === "esperando_costo");
     if (sinCosto.length) return "Falta el costo de " + tl(sinCosto[0].taller) + " para poder cotizar.";
@@ -3467,7 +3467,7 @@ class Component extends DCLogic {
       const movidas = x.piezas.filter(p => p.estatus === "reparado" && !p.sinReparacion);
       if (!movidas.length) return x;
       const ids = movidas.map(p => p.id);
-      const piezas = x.piezas.map(q => ids.indexOf(q.id) >= 0 ? Object.assign({}, q, { estatus: "autorizado", relojeroTaller: false, rosaTaller: false, garantia: true, entregadaCliente: false }) : q);
+      const piezas = x.piezas.map(q => ids.indexOf(q.id) >= 0 ? Object.assign({}, q, { estatus: "autorizado", relojeroTaller: false, rosaTaller: false, salidaRosa: false, garantia: true, entregadaCliente: false }) : q);
       const dests = Array.from(new Set(movidas.map(p => TALLER_TXT[p.taller] || p.taller))).join(" y ");
       const fase = x.tienda === "t1" ? "proceso" : "pendiente_salida";
       const txt = "Proceso de garantía: " + motivo + ". Vuelve a " + dests + " para revisarla." + (x.tienda !== "t1" ? " Se traslada a Revolución." : "");
@@ -4551,7 +4551,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
     const como = this.comoTienda();
     const tOp = como || (ses || {}).tienda;
     const visiblesRosa = this.verTodo() ? visibles.filter(f => f.tienda === (como || "t1")) : visibles;
-    const cuentaRosaTraslado = visiblesRosa.reduce((a, f) => f.fase === "baja" ? a : a + f.piezas.filter(p => p.taller === "rosa" && p.estatus === "esperando_costo" && !p.salidaRosa).length, 0);
+    const cuentaRosaTraslado = visiblesRosa.reduce((a, f) => f.fase === "baja" ? a : a + f.piezas.filter(p => p.taller === "rosa" && (p.estatus === "esperando_costo" || p.garantia) && !p.salidaRosa).length, 0);
     const cuentaPropia = k => visibles.filter(f => f.tienda === "t1" && this.estatusLista(f) === k).length;
     /* Avisados de hace poco y avisados varias veces sin resultado son dos
        pendientes distintos: el primero es esperar, el segundo es decidir. */
@@ -4785,7 +4785,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
     const porSalidaRosa = [];
     visiblesRosa.forEach(f => {
       if (f.fase === "baja" || f.fase === "entregado") return;
-      const pzs = f.piezas.filter(p => p.taller === "rosa" && p.estatus === "esperando_costo" && !p.salidaRosa);
+      const pzs = f.piezas.filter(p => p.taller === "rosa" && (p.estatus === "esperando_costo" || p.garantia) && !p.salidaRosa);
       if (!pzs.length) return;
       const n = pzs.length;
       porSalidaRosa.push({
@@ -5232,7 +5232,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       return [
         { n: traslado("francisco"), camino: fs.filter(f => f.fase === "traslado" && f.piezas.some(p => p.taller === "francisco")).length, txt: "Joyería de Francisco: por trasladar a Revolución", color: "verde", g: 1, go: irT("salida", { saltoSalida: "francisco" }) },
         { n: traslado("reloj"), camino: fs.filter(f => f.fase === "traslado" && f.piezas.some(p => enGrupo(p.taller, "reloj"))).length, txt: "Relojería: por trasladar a Revolución", color: "verde", g: 1, go: irT("salida", { saltoSalida: "reloj" }) },
-        { n: pz(abiertos, p => p.taller === "rosa" && p.estatus === "esperando_costo" && !p.salidaRosa), txt: "Por trasladar con Rosa", color: "verde", g: 1, go: irT("salida", { saltoSalida: "rosa" }) },
+        { n: pz(abiertos, p => p.taller === "rosa" && (p.estatus === "esperando_costo" || p.garantia) && !p.salidaRosa), txt: "Por trasladar con Rosa", color: "verde", g: 1, go: irT("salida", { saltoSalida: "rosa" }) },
         { n: pz(abiertos, p => p.taller === "rosa" && p.estatus === "esperando_costo" && p.salidaRosa), txt: "Piezas de Rosa por cotizar", color: "amarillo", g: 2, go: irT("cotizar_rosa") },
         { n: pz(abiertos, p => p.tipo === "Relojería" && p.costoEnviado && p.estatus === "esperando_costo"), espera: pz(abiertos.filter(f => f.fase !== "pendiente_salida" && f.fase !== "traslado"), p => p.tipo === "Relojería" && !p.costoEnviado && p.estatus === "esperando_costo"), txt: "Relojes con costo: pon el precio público", color: "amarillo", g: 2, go: irT("precio_publico") },
         { n: pz(abiertos.filter(f => f.fase === "proceso" || f.fase === "recibido"), p => p.estatus === "cotizado"), txt: "Cotizaciones listas: dar precio al cliente", pre: pz(abiertos, p => p.directo && !p.enterada && p.taller === "francisco" && (p.estatus === "autorizado" || p.estatus === "taller")), color: "amarillo", g: 2, go: irT("avisar") },
@@ -5543,7 +5543,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       bloques: (!this.verTodo() ? [
         { n: trasladoPorTaller("francisco"), camino: visibles.filter(f => f.fase === "traslado" && f.piezas.some(p => p.taller === "francisco")).length, txt: "Joyería de Francisco: por trasladar a Revolución", color: "verde", g: 1, go: irP("salida", { saltoSalida: "francisco" }) },
         { n: trasladoPorTaller("reloj"), camino: visibles.filter(f => f.fase === "traslado" && f.piezas.some(p => enGrupo(p.taller, "reloj"))).length, txt: "Relojería: por trasladar a Revolución", color: "verde", g: 1, go: irP("salida", { saltoSalida: "reloj" }) },
-        { n: nf(visiblesRosa.filter(f => f.fase !== "baja" && f.piezas.some(p => p.taller === "rosa" && p.estatus === "esperando_costo" && !p.salidaRosa))), txt: "Por trasladar con Rosa", color: "verde", g: 1, go: irP("salida", { saltoSalida: "rosa" }) },
+        { n: nf(visiblesRosa.filter(f => f.fase !== "baja" && f.piezas.some(p => p.taller === "rosa" && (p.estatus === "esperando_costo" || p.garantia) && !p.salidaRosa))), txt: "Por trasladar con Rosa", color: "verde", g: 1, go: irP("salida", { saltoSalida: "rosa" }) },
         { n: nf(porCotizarRosa), txt: "Piezas de Rosa por cotizar", color: "amarillo", g: 2, go: irP("cotizar_rosa") },
         { n: nf(porPrecioPublico), espera: esperaCosto.length, txt: "Relojes con costo: pon el precio público", color: "amarillo", g: 2, go: irP("precio_publico") },
         { n: nf(porAvisar), txt: "Cotizaciones listas: dar precio al cliente", pre: nf(enterarMios), color: "amarillo", g: 2, go: irP("avisar", { avisarTaller: "" }) },
@@ -5565,7 +5565,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
             n: nf(porRecibir.filter(f => f.tienda === td.id && f.piezas.some(p => enGrupo(p.taller, tl.v)))),
             txt: tl.t + " de " + td.corto, color: "verde", g: 1, go: irP("recibir", { saltoRecibir: td.id })
           }))),
-        { n: nf(visiblesRosa.filter(f => f.fase !== "baja" && f.piezas.some(p => p.taller === "rosa" && p.estatus === "esperando_costo" && !p.salidaRosa))), txt: "Por trasladar con Rosa", color: "verde", g: 1, go: irP("salida") },
+        { n: nf(visiblesRosa.filter(f => f.fase !== "baja" && f.piezas.some(p => p.taller === "rosa" && (p.estatus === "esperando_costo" || p.garantia) && !p.salidaRosa))), txt: "Por trasladar con Rosa", color: "verde", g: 1, go: irP("salida") },
         { n: nf(porCotizar.filter(p => cotGrupo(p) === "francisco")), txt: "Por ponerle costo: joyería de Francisco", color: "amarillo", g: 2, fila: "francisco", go: irP("cotizar", { cotTaller: "francisco", cotTienda: "" }) },
         ...TIENDAS.map(td => ({ n: nf(porCotizar.filter(p => cotGrupo(p) === "reloj" && p.tiendaId === td.id)), txt: "Costos relojes " + td.nombre.replace(/^Alsuper\s+/i, ""), txtGrande: true, color: "amarillo", g: 2, fila: "reloj", ...relojesEnTiendaCuenta(td.id), relojero: porCotizar.filter(p => cotGrupo(p) === "reloj" && p.tiendaId === td.id && p.relojero).length, relBg: porCotizar.filter(p => cotGrupo(p) === "reloj" && p.tiendaId === td.id && p.relojero).every(p => p.taller === "enrique") ? "#15803d" : "#6d28d9", go: irP("cotizar", { cotTaller: "reloj", cotTienda: td.id }) })),
         { n: nf(porCotizarRosa), txt: "Piezas de Rosa por cotizar", color: "amarillo", g: 2, fila: "rosa", go: irP("cotizar_rosa") },
