@@ -4886,7 +4886,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       const tienda = (TIENDAS.find(t => t.id === f.tienda) || {}).corto || "—";
       f.piezas.forEach(p => {
         const sinRep = this.pendRosa(p);
-        if ((p.estatus === "autorizado" && p.taller === "rosa") || sinRep) {
+        if ((p.estatus === "autorizado" && p.taller === "rosa" && !(p.garantia && !p.salidaRosa)) || sinRep) {
           porRosa.push({ sinRep, conRep: !sinRep,
             folio: f.folioFisico, ...notasDe(f), cliente: f.cliente, tienda, tiendaId: f.tienda,
             desc: etiquetaGarantia(p) + p.desc + (p.kilataje ? " · " + p.kilataje : "") + (p.marca ? " · " + p.marca : "") + (p.detalle ? " · " + p.detalle : ""),
@@ -5237,7 +5237,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         { n: pz(abiertos, p => p.tipo === "Relojería" && p.costoEnviado && p.estatus === "esperando_costo"), espera: pz(abiertos.filter(f => f.fase !== "pendiente_salida" && f.fase !== "traslado"), p => p.tipo === "Relojería" && !p.costoEnviado && p.estatus === "esperando_costo"), txt: "Relojes con costo: pon el precio público", color: "amarillo", g: 2, go: irT("precio_publico") },
         { n: pz(abiertos.filter(f => f.fase === "proceso" || f.fase === "recibido"), p => p.estatus === "cotizado"), txt: "Cotizaciones listas: dar precio al cliente", pre: pz(abiertos, p => p.directo && !p.enterada && p.taller === "francisco" && (p.estatus === "autorizado" || p.estatus === "taller")), color: "amarillo", g: 2, go: irT("avisar") },
         { n: this.relojesFuera(td).length, txt: "Mis relojes fuera de tienda: dónde va cada uno", color: "crema2", g: 2, go: irT("relojes_tienda") },
-        { n: pz(abiertos, p => (p.estatus === "autorizado" && p.taller === "rosa") || this.pendRosa(p)), txt: "Listos por recibir de Taller Rosa", color: "verde", g: 3, go: irT("rosa_recibir") },
+        { n: pz(abiertos, p => (p.estatus === "autorizado" && p.taller === "rosa" && !(p.garantia && !p.salidaRosa)) || this.pendRosa(p)), txt: "Listos por recibir de Taller Rosa", color: "verde", g: 3, go: irT("rosa_recibir") },
         { n: "", txt: "Bitácora Taller Rosa", grande: true, esquina: rosaFoliosN, color: "crema", g: 3, go: irT("bitacora_rosa") },
         { n: regreso("francisco"), trabajando: td === "t1" ? 0 : trabajando("francisco"), txt: "Vienen de Francisco: por recibir en tienda", color: "verde", g: 3, go: irT("recibir_repara") },
         { n: regreso("reloj"), trabajando: td === "t1" ? 0 : trabajando("reloj"), txt: "Vienen de relojeros: por recibir en tienda", color: "verde", g: 3, go: irT("recibir_repara") },
