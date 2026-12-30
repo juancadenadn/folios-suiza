@@ -1127,6 +1127,7 @@
               <sc-for list="{{ p.piezas }}" as="q" hint-placeholder-count="1">
                 <div style="padding:10px 14px; display:flex; gap:16px; flex-wrap:wrap; align-items:center; border-top:1px dashed #e3e3df;">
                   <div style="flex:1; min-width:220px; font-size:13px;">{{ q.desc }}</div>
+                  <sc-if value="{{ q.puedeWaRec }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ q.waRec }}" style="border:1px solid #15803d; background:#15803d; color:#fff; padding:13px 18px; font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer;" style-hover="opacity:0.85;">WhatsApp: avisar</button></sc-if>
                   <sc-if value="{{ q.lista }}" hint-placeholder-val="{{ true }}">
                     <button type="button" onClick="{{ q.entregar }}" style="border:1px solid #000; background:#000; color:#fff; padding:13px 18px; font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; cursor:pointer;" style-hover="background:#fff; color:#000;">Entregada al cliente</button>
                   </sc-if>
@@ -5077,7 +5078,15 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
             aviso: av, hayAviso: !!av,
             lista, enRosa, porRecibirT, esperando: !lista && !enRosa && !porRecibirT, abrir: () => self.abrir(f),
             recibirT: () => self.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { recibidaTienda: true }), "Pieza “" + p.desc + "” recibida en tienda sin reparar (el cliente no autorizó). Lista para regresarla al cliente."),
-            entregar: lista ? () => self.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { entregadaCliente: true }), "Pieza “" + p.desc + "” entregada al cliente sin reparar.") : null
+            entregar: lista ? () => self.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { entregadaCliente: true }), "Pieza “" + p.desc + "” entregada al cliente sin reparar.") : null,
+            puedeWaRec: lista && !!waUrl(f.tel, "x"),
+            waRec: ev => { if (ev && ev.stopPropagation) ev.stopPropagation();
+              const nom = nombreCorto(f.cliente);
+              const n = f.piezas.filter(x => x.estatus === "rechazado" && !x.entregadaCliente).length;
+              const frase = n === 1 ? "tu pieza" : "tus piezas";
+              const verbo = n === 1 ? "no fue autorizada para reparar y ya está lista" : "no fueron autorizadas para reparar y ya están listas";
+              const txt = (nom ? "Hola " + nom + ", " : "Hola, ") + "hablamos de Joyería Suiza, " + frase + " con el folio " + f.folioFisico + " " + verbo + " para que pases a recogerla.";
+              const u = waUrl(f.tel, txt); if (u) window.open(u, "_blank"); }
           });
         });
       });
