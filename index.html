@@ -1078,7 +1078,7 @@
         <sc-for list="{{ porRecibirRepara }}" as="f" hint-placeholder-count="2">
           <div style="border:1px solid #d9d9d6;">
             <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#15803d; color:#fff; padding:12px 14px;">
-              <span style="background:#fff; color:#000; font-family:'IBM Plex Mono',monospace; font-size:19px; font-weight:700; letter-spacing:0.04em; padding:5px 12px;">FOLIO {{ f.folio }}</span>
+              <span style="background:#fff; color:#000; font-family:'IBM Plex Mono',monospace; font-size:19px; font-weight:700; letter-spacing:0.04em; padding:5px 12px;">FOLIO {{ f.folio }}</span><span style="border:1.5px solid #fff; color:#fff; font-family:'IBM Plex Mono',monospace; font-size:11.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:5px 10px;">{{ f.tallerTxt }}</span>
               <sc-if value="{{ f.hayNotas }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ f.alternarNotas }}" title="{{ f.notasUltima }}" style="display:inline-flex; align-items:center; gap:8px; border:1.5px solid #8a6500; background:#fbefc4; color:#5c4a12; padding:3px 10px; min-height:30px; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer;" style-hover="background:#f5e09a;"><span style="width:8px; height:8px; border-radius:50%; background:#c08a00; flex-shrink:0;"></span><span>{{ f.notasBoton }}</span><sc-if value="{{ f.notasVarias }}" hint-placeholder-val="{{ false }}"><span style="background:#5c4a12; color:#fff; min-width:18px; padding:1px 5px; box-sizing:border-box; text-align:center; font-size:10.5px; letter-spacing:0;">{{ f.nNotas }}</span></sc-if></button></sc-if>
               <span style="font-size:14.5px; font-weight:700;">{{ f.cliente }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:#555;">{{ f.fechaFolio }}</span>
               <button type="button" onClick="{{ f.abrir }}" style="margin-left:auto; border:1.5px solid #fff; background:transparent; color:#fff; padding:7px 14px; font-size:11.5px; font-weight:600; cursor:pointer;" style-hover="background:#fff; color:#15803d;">Ver folio</button>
@@ -1501,6 +1501,7 @@
                     <span style="font-family:'IBM Plex Mono',monospace; font-size:13.5px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:#000; border:1px solid #000; padding:3px 9px;">{{ f.tienda }}</span>
                     <sc-if value="{{ f.relTag }}" hint-placeholder-val="{{ false }}"><span style="background:{{ f.relTagBg }}; color:#fff; font-family:'IBM Plex Mono',monospace; font-size:13.5px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:3px 9px;">{{ f.relTag }}</span></sc-if>
                     <sc-if value="{{ f.multi }}" hint-placeholder-val="{{ false }}"><span style="background:#000; color:#fff; font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; padding:5px 10px;">{{ f.nTxt }} · misma nota</span></sc-if>
+                    <button type="button" onClick="{{ f.toggleAnticipo }}" style="margin-left:auto; border:1px solid #6d28d9; background:{{ f.anticipoBg }}; color:{{ f.anticipoFg }}; padding:7px 14px; font-size:11.5px; font-weight:700; cursor:pointer;" style-hover="opacity:0.85;">{{ f.anticipoTxt }}</button>
                     <sc-if value="{{ f.puedeWaCot }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ f.waCot }}" style="margin-left:auto; border:1px solid #15803d; background:#15803d; color:#fff; padding:7px 14px; font-size:11.5px; font-weight:700; cursor:pointer;" style-hover="opacity:0.85;">WhatsApp: cotización</button></sc-if>
                     <button type="button" onClick="{{ f.abrir }}" style="margin-left:auto; border:1px solid #000; background:#fff; padding:7px 14px; font-size:11.5px; font-weight:600; cursor:pointer;" style-hover="background:#000; color:#fff;">Ver folio</button>
                     <span style="flex-basis:100%; display:flex; gap:12px; flex-wrap:wrap; align-items:baseline;"><span style="font-size:15px; font-weight:700;">{{ f.cliente }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:#555;">{{ f.fechaFolio }}</span><span style="font-family:'IBM Plex Mono',monospace; font-size:13px;">{{ f.tel }}</span></span>
@@ -4519,6 +4520,17 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       return Object.assign({}, g, { folios: orden.map(f => {
         const n = f.piezas.length, multi = n > 1;
         return Object.assign(f, { puedeWaCot: !!waUrl(f.tel, "x") && montoFolio(f.folioObj || f).completo,
+          anticipoEsp: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo),
+          anticipoTxt: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo) ? "Espera anticipo ✕" : "Espera anticipo",
+          anticipoBg: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo) ? "#6d28d9" : "#fff",
+          anticipoFg: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo) ? "#fff" : "#6d28d9",
+          toggleAnticipo: e => { if (e && e.stopPropagation) e.stopPropagation();
+            const fo = f.folioObj || f;
+            const activar = !fo.piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo);
+            this.actualiza(fo.id, x => {
+              const piezas = x.piezas.map(q => q.estatus === "cotizado" ? Object.assign({}, q, { esperaAnticipo: activar }) : q);
+              return this.registrar(Object.assign({}, x, { piezas }), activar ? "Cotización lista: espera anticipo del cliente antes de autorizar." : "Se quitó la marca de espera de anticipo.");
+            }); },
           waCot: e => { if (e && e.stopPropagation) e.stopPropagation();
             const fo = f.folioObj || f;
             const m = montoFolio(fo);
@@ -4531,7 +4543,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
             const frase = rel ? (k === 1 ? "tu reloj" : "tus relojes") : joy ? (k === 1 ? "tu pieza de joyería" : "tus piezas de joyería") : "tus piezas";
             const txt = (nom ? "Hola " + nom + ", hablamos de Joyería Suiza, " : "Hola, hablamos de Joyería Suiza, ") + frase + ", tu cotización es " + dinero(m.saldo) + ". ¿Gustas autorizar?";
             const u = waUrl(fo.tel, txt); if (u) window.open(u, "_blank"); },
-          nTxt: n + " piezas", multi, borde: multi ? "2px solid #000" : "1px solid #d9d9d6", cabBg: multi ? "#f1f1f1" : "#fff",
+          nTxt: n + " piezas", multi, borde: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo) ? "2px solid #6d28d9" : (multi ? "2px solid #000" : "1px solid #d9d9d6"), cabBg: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo) ? "#ede9fe" : (multi ? "#f1f1f1" : "#fff"),
           piezas: f.piezas.map((p, i) => Object.assign({}, p, { multi, numTxt: "Pieza " + (i + 1) + " de " + n, sep: i ? "1px dashed #d0d0cc" : "none" })) });
       }) });
     });
@@ -4758,7 +4770,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
           trabajo: trabajoTxt(p.trabajo) || "Sin trabajo anotado",
           precio: dinero(p.precio), precioNum: Number(p.precio) || 0, anticipoNum: Number(f.anticipo) || 0,
           obs: p.obsCot || "", hayObs: !!p.obsCot,
-          autorizo: () => this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { estatus: "autorizado" }), "Pieza “" + p.desc + "”: el cliente autorizó en " + dinero(p.precio) + "."),
+          autorizo: () => this.cambiaPieza(f.id, p.id, x => Object.assign({}, x, { estatus: "autorizado", esperaAnticipo: false }), "Pieza “" + p.desc + "”: el cliente autorizó en " + dinero(p.precio) + "."),
           rechazo: () => {
             /* Un folio con varias piezas se autoriza pieza por pieza: aquí se
                avisa qué pasa con las demás antes de marcar la devolución. */
@@ -4851,31 +4863,46 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
     const reparaPorTaller = t => this.state.folios.filter(f =>
       f.tienda === tOp && f.fase !== "baja" && ((f.fase === "listo_regreso" && this.vivas(f).some(p => enGrupo(p.taller, t))) ||
       f.piezas.some(p => enGrupo(p.taller, t) && noAutPorRecibir(f, p)))).length;
-    const porRecibirRepara = !this.verTodo() ? this.state.folios.filter(f => f.tienda === tOp && f.fase !== "baja" && (f.fase === "listo_regreso" || f.piezas.some(p => noAutPorRecibir(f, p)))).map(f => {
+    /* Una tarjeta por taller: cada taller recibe sus piezas por separado. El folio pasa a
+       "listo para avisar" solo cuando ya llegaron todas sus piezas (de todos los talleres). */
+    const porRecibirRepara = !this.verTodo() ? this.state.folios.filter(f => f.tienda === tOp && f.fase !== "baja" && (f.fase === "listo_regreso" || f.piezas.some(p => noAutPorRecibir(f, p)))).flatMap(f => {
       const d = s.draftSalida["rec" + f.id] || { quien: "" };
       const rep = f.fase === "listo_regreso";
-      const na = f.piezas.filter(p => noAutPorRecibir(f, p));
       const txtP = p => p.desc + (p.kilataje ? " " + p.kilataje : "") + (p.marca ? " " + p.marca : "");
-      const repOk = rep ? this.vivas(f).filter(p => !p.sinReparacion) : [];
-      const sr = rep ? this.vivas(f).filter(p => p.sinReparacion) : [];
-      return {
-        id: f.id, folio: f.folioFisico, ...notasDe(f), cliente: f.cliente,
-        piezasTxt: repOk.map(txtP).join(" · "), hayRep: repOk.length > 0,
-        sinRepTxt: sr.map(txtP).join(" · "), haySinRep: sr.length > 0,
-        noAutTxt: na.map(txtP).join(" · "), hayNoAut: na.length > 0,
-        quien: d.quien,
-        setQuien: e => { const v = e.target.value; this.setState(st => ({ draftSalida: Object.assign({}, st.draftSalida, { ["rec" + f.id]: { quien: v } }) })); },
-        abrir: () => this.abrir(f),
-        recibir: () => {
-          const quien = this.yo();
-          this.actualiza(f.id, x => {
-            const marca = Object.assign({}, x, { piezas: x.piezas.map(p => noAutPorRecibir(x, p) ? Object.assign({}, p, { recibidaTienda: true }) : p) });
-            if (rep) return Object.assign(this.registrar(marca, "Piezas recibidas en tienda por " + quien + ", listas para avisar al cliente." + (na.length ? " También se recibió sin reparar (no autorizado): " + na.map(txtP).join(", ") + "." : "")), { fase: "en_tienda" });
-            return Object.assign(this.registrar(marca, "Recibido en tienda sin reparar (no autorizado) por " + quien + ": " + na.map(txtP).join(", ") + ". Listo para avisar al cliente que pase por su pieza."), { fase: "en_tienda" });
-          });
-          this.setState(st => { const ds = Object.assign({}, st.draftSalida); delete ds["rec" + f.id]; return { draftSalida: ds }; });
-        }
-      };
+      const repPend = rep ? this.vivas(f).filter(p => !p.recibidaRep) : [];
+      const naPend = f.piezas.filter(p => noAutPorRecibir(f, p));
+      const talleres = Array.from(new Set(repPend.concat(naPend).map(p => p.taller)));
+      return talleres.map(t => {
+        const repT = repPend.filter(p => p.taller === t && !p.sinReparacion);
+        const srT = repPend.filter(p => p.taller === t && p.sinReparacion);
+        const naT = naPend.filter(p => p.taller === t);
+        return {
+          id: f.id, folio: f.folioFisico, ...notasDe(f), cliente: f.cliente,
+          tallerTxt: TALLER_TXT[t] || t,
+          piezasTxt: repT.map(txtP).join(" · "), hayRep: repT.length > 0,
+          sinRepTxt: srT.map(txtP).join(" · "), haySinRep: srT.length > 0,
+          noAutTxt: naT.map(txtP).join(" · "), hayNoAut: naT.length > 0,
+          quien: d.quien,
+          setQuien: e => { const v = e.target.value; this.setState(st => ({ draftSalida: Object.assign({}, st.draftSalida, { ["rec" + f.id]: { quien: v } }) })); },
+          abrir: () => this.abrir(f),
+          recibir: () => {
+            const quien = this.yo();
+            const idsRep = repT.concat(srT).map(p => p.id);
+            const idsNa = naT.map(p => p.id);
+            this.actualiza(f.id, x => {
+              const piezas = x.piezas.map(p => idsRep.indexOf(p.id) >= 0 ? Object.assign({}, p, { recibidaRep: true }) : idsNa.indexOf(p.id) >= 0 ? Object.assign({}, p, { recibidaTienda: true }) : p);
+              const x2 = Object.assign({}, x, { piezas });
+              const faltanRep = rep ? this.vivas(x2).filter(p => !p.recibidaRep).length : 0;
+              const faltanNa = x2.piezas.filter(p => noAutPorRecibir(x2, p)).length;
+              const completo = faltanRep === 0 && faltanNa === 0;
+              const txt = "Piezas de " + (TALLER_TXT[t] || t) + " recibidas en tienda por " + quien + (completo ? ", listas para avisar al cliente." : ". Faltan piezas de otros talleres por recibir.") + (naT.length ? " También se recibió sin reparar (no autorizado): " + naT.map(txtP).join(", ") + "." : "");
+              const reg = this.registrar(x2, txt);
+              return completo ? Object.assign(reg, { fase: "en_tienda" }) : reg;
+            });
+            this.setState(st => { const ds = Object.assign({}, st.draftSalida); delete ds["rec" + f.id]; return { draftSalida: ds }; });
+          }
+        };
+      });
     }) : [];
     const porDevolver = [];
     const porEntregarQuezada = [];
