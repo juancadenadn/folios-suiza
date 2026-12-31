@@ -1073,7 +1073,7 @@
   <sc-if value="{{ esRecibirRepara }}" hint-placeholder-val="{{ false }}">
     <div data-m="pad" style="padding:24px 20px 60px; max-width:1000px; margin:0 auto;">
       <div style="font-size:22px; font-weight:700;">Recibir reparaciones</div>
-      <div style="font-size:13px; color:#555; margin:4px 0 24px;">Revolución ya trasladó estas piezas de vuelta. Márcalas al recibirlas para poder avisar al cliente.</div>
+      <div style="font-size:13px; color:#555; margin:4px 0 24px;">Revolución ya trasladó estas piezas de vuelta. Márcalas al recibirlas para poder avisar al cliente.</div><sc-if value="{{ hayRecibirChips }}" hint-placeholder-val="{{ false }}"><div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:0 0 20px;"><span style="font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:#666;">Taller</span><sc-for list="{{ botonesRecibir }}" as="b" hint-placeholder-count="4"><button type="button" onClick="{{ b.go }}" style="display:inline-flex; align-items:center; gap:10px; border:1px solid #000; background:{{ b.bg }}; color:{{ b.fg }}; padding:11px 22px; min-height:44px; font-size:14px; font-weight:700; cursor:pointer;" style-hover="opacity:0.75;"><span>{{ b.label }}</span><span style="border:1.5px solid currentColor; padding:1px 8px; font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700;">{{ b.nTxt }}</span></button></sc-for></div></sc-if>
       <div style="display:grid; gap:12px;">
         <sc-for list="{{ porRecibirRepara }}" as="f" hint-placeholder-count="2">
           <div style="border:1px solid #d9d9d6;">
@@ -2759,7 +2759,7 @@ class Component extends DCLogic {
     this.state = {
       sesion: null, loginUsuario: "", loginPass: "", errorLogin: "",
       hechuras: [], hTab: "cotizar", hBusca: "", hDraft: {}, msgH: "", hNueva: { tienda: "t1", cliente: "", tel: "", desc: "", material: "Oro", kilataje: "", gramos: "", medidas: "", taller: "rosa", anticipo: "" },
-      pantalla: "tablero", busqueda: "", filtroTienda: "todas", filtroEstatus: "activos", filtroTaller: "todos", filtroTallerTienda: "todas",
+      pantalla: "tablero", busqueda: "", filtroTienda: "todas", filtroEstatus: "activos", filtroTaller: "todos", filtroRecibir: "todos", filtroTallerTienda: "todas",
       folios: [], detalleId: null, draftP: {}, draftF: {}, draftCot: {}, obsTexto: "", obsQuien: "", draftSalida: {}, nuevo: this.nuevoVacio(), msgNuevo: "", msgDetalle: "", seq: 150,
       msgConfig: "", tabTienda: "t1", tabTablero: "t1",
       empleadas: [], draftPass: {}, draftPerfil: {}, filtroBitacora: "todas", periodoNotas: "semana", nvaNombre: "", nvaUsuario: "", nvaTienda: "t1", nvaPass: "", nvaRol: "empleada",
@@ -4866,7 +4866,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       f.piezas.some(p => enGrupo(p.taller, t) && noAutPorRecibir(f, p)))).length;
     /* Una tarjeta por taller: cada taller recibe sus piezas por separado. El folio pasa a
        "listo para avisar" solo cuando ya llegaron todas sus piezas (de todos los talleres). */
-    const porRecibirRepara = !this.verTodo() ? this.state.folios.filter(f => f.tienda === tOp && f.fase !== "baja" && (f.fase === "listo_regreso" || f.piezas.some(p => noAutPorRecibir(f, p)))).flatMap(f => {
+    const porRecibirTodas = !this.verTodo() ? this.state.folios.filter(f => f.tienda === tOp && f.fase !== "baja" && (f.fase === "listo_regreso" || f.piezas.some(p => noAutPorRecibir(f, p)))).flatMap(f => {
       const d = s.draftSalida["rec" + f.id] || { quien: "" };
       const rep = f.fase === "listo_regreso";
       const txtP = p => p.desc + (p.kilataje ? " " + p.kilataje : "") + (p.marca ? " " + p.marca : "");
@@ -4879,7 +4879,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         const naT = naPend.filter(p => p.taller === t);
         return {
           id: f.id, folio: f.folioFisico, ...notasDe(f), cliente: f.cliente,
-          tallerTxt: TALLER_TXT[t] || t,
+          taller: t, tallerTxt: TALLER_TXT[t] || t,
           piezasTxt: repT.map(txtP).join(" · "), hayRep: repT.length > 0,
           sinRepTxt: srT.map(txtP).join(" · "), haySinRep: srT.length > 0,
           noAutTxt: naT.map(txtP).join(" · "), hayNoAut: naT.length > 0,
@@ -4905,6 +4905,13 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
         };
       });
     }) : [];
+    const talleresRecibir = ["enrique", "francisco", "rosa", "reloj"].filter(k => porRecibirTodas.some(x => x.taller === k));
+    const filtroRecibirOk = talleresRecibir.indexOf(s.filtroRecibir) >= 0 ? s.filtroRecibir : "todos";
+    const porRecibirRepara = porRecibirTodas.filter(x => filtroRecibirOk === "todos" || x.taller === filtroRecibirOk);
+    const botonesRecibir = [{ v: "todos", t: "Todos", n: porRecibirTodas.length }].concat(talleresRecibir.map(k => ({ v: k, t: TALLER_TXT[k] || k, n: porRecibirTodas.filter(x => x.taller === k).length }))).map(o => ({
+      label: o.t, nTxt: String(o.n), bg: filtroRecibirOk === o.v ? "#000" : "#fff", fg: filtroRecibirOk === o.v ? "#fff" : "#000",
+      go: () => this.setState({ filtroRecibir: o.v })
+    }));
     const porDevolver = [];
     const porEntregarQuezada = [];
     const porFrancisco = [];
@@ -5509,7 +5516,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       verSalidaRosa: porSalidaRosa.length > 0 && (!fSalida.v || fSalida.v === "rosa"),
       porDarSalidaTaller: TALLERES.filter(t => !fSalida.v || fSalida.v === t.v || (fSalida.v === "reloj" && esRelojero(t.v))).map(t => ({ ancla: "salto-salida-" + t.v, titulo: t.t, n: String(porDarSalida.filter(f => f.talleres.indexOf(t.v) !== -1).length), folios: porDarSalida.filter(f => f.talleres.indexOf(t.v) !== -1).map(f => Object.assign({}, f, f.deTaller(t.v))) })).filter(g => g.folios.length),
       esRecibirRepara: s.pantalla === "recibir_repara" && !this.verTodo(),
-      porRecibirRepara, sinRecibirRepara: porRecibirRepara.length === 0,
+      porRecibirRepara, sinRecibirRepara: porRecibirTodas.length === 0, hayRecibirChips: porRecibirTodas.length > 0, botonesRecibir,
       esDevoluciones: s.pantalla === "devoluciones" && this.verTodo(),
       porDevolver, sinDevolver: porDevolver.length === 0,
       esDevolucionesTienda: s.pantalla === "devoluciones_tienda" && (!soyLider || !!como || devT1),
