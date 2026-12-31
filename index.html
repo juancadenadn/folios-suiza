@@ -1494,7 +1494,7 @@
             </div>
             <div style="display:{{ g.disp }}; gap:12px; margin-top:12px;">
               <sc-for list="{{ g.folios }}" as="f" hint-placeholder-count="2">
-                <div style="border:{{ f.borde }};">
+                <div style="border:{{ f.borde }}; background:{{ f.cardBg }};"><sc-if value="{{ f.anticipoEsp }}" hint-placeholder-val="{{ false }}"><div style="background:#6d28d9; color:#fff; padding:9px 14px; font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">Esperando anticipo</div></sc-if>
                   <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; border-bottom:1px solid #e3e3df; padding:11px 14px; background:{{ f.cabBg }};">
                     <span style="font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:600;">Folio {{ f.folio }}</span>
                     <sc-if value="{{ f.hayNotas }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ f.alternarNotas }}" title="{{ f.notasUltima }}" style="display:inline-flex; align-items:center; gap:8px; border:1.5px solid #8a6500; background:#fbefc4; color:#5c4a12; padding:3px 10px; min-height:30px; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer;" style-hover="background:#f5e09a;"><span style="width:8px; height:8px; border-radius:50%; background:#c08a00; flex-shrink:0;"></span><span>{{ f.notasBoton }}</span><sc-if value="{{ f.notasVarias }}" hint-placeholder-val="{{ false }}"><span style="background:#5c4a12; color:#fff; min-width:18px; padding:1px 5px; box-sizing:border-box; text-align:center; font-size:10.5px; letter-spacing:0;">{{ f.nNotas }}</span></sc-if></button></sc-if>
@@ -1548,7 +1548,7 @@
           </div>
           <div style="display:grid; gap:10px; margin-top:12px;">
             <sc-for list="{{ porEnterar }}" as="f" hint-placeholder-count="2">
-              <div style="border:{{ f.borde }};">
+              <div style="border:{{ f.borde }}; background:{{ f.cardBg }};"><sc-if value="{{ f.anticipoEsp }}" hint-placeholder-val="{{ false }}"><div style="background:#6d28d9; color:#fff; padding:9px 14px; font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">Esperando anticipo</div></sc-if>
                 <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; padding:12px 14px; border-bottom:1px solid #e3e3df;">
                   <span style="font-family:'IBM Plex Mono',monospace; font-size:15px; font-weight:600;">Folio {{ f.folio }}</span>
                   <sc-if value="{{ f.hayNotas }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ f.alternarNotas }}" title="{{ f.notasUltima }}" style="display:inline-flex; align-items:center; gap:8px; border:1.5px solid #8a6500; background:#fbefc4; color:#5c4a12; padding:3px 10px; min-height:30px; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer;" style-hover="background:#f5e09a;"><span style="width:8px; height:8px; border-radius:50%; background:#c08a00; flex-shrink:0;"></span><span>{{ f.notasBoton }}</span><sc-if value="{{ f.notasVarias }}" hint-placeholder-val="{{ false }}"><span style="background:#5c4a12; color:#fff; min-width:18px; padding:1px 5px; box-sizing:border-box; text-align:center; font-size:10.5px; letter-spacing:0;">{{ f.nNotas }}</span></sc-if></button></sc-if>
@@ -1683,7 +1683,7 @@
             </div>
             <div style="display:{{ g.disp }}; gap:12px; margin-top:12px;">
               <sc-for list="{{ g.folios }}" as="f" hint-placeholder-count="2">
-                <div style="border:{{ f.borde }};">
+                <div style="border:{{ f.borde }}; background:{{ f.cardBg }};"><sc-if value="{{ f.anticipoEsp }}" hint-placeholder-val="{{ false }}"><div style="background:#6d28d9; color:#fff; padding:9px 14px; font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase;">Esperando anticipo</div></sc-if>
                   <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap; border-bottom:1px solid #e3e3df; padding:11px 14px; background:{{ f.cabBg }};">
                     <span style="background:#000; color:#fff; font-family:'IBM Plex Mono',monospace; font-size:17px; font-weight:700; letter-spacing:0.04em; padding:5px 11px;">FOLIO {{ f.folio }}</span>
                     <sc-if value="{{ f.hayNotas }}" hint-placeholder-val="{{ false }}"><button type="button" onClick="{{ f.alternarNotas }}" title="{{ f.notasUltima }}" style="display:inline-flex; align-items:center; gap:8px; border:1.5px solid #8a6500; background:#fbefc4; color:#5c4a12; padding:3px 10px; min-height:30px; font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; cursor:pointer;" style-hover="background:#f5e09a;"><span style="width:8px; height:8px; border-radius:50%; background:#c08a00; flex-shrink:0;"></span><span>{{ f.notasBoton }}</span><sc-if value="{{ f.notasVarias }}" hint-placeholder-val="{{ false }}"><span style="background:#5c4a12; color:#fff; min-width:18px; padding:1px 5px; box-sizing:border-box; text-align:center; font-size:10.5px; letter-spacing:0;">{{ f.nNotas }}</span></sc-if></button></sc-if>
@@ -3787,7 +3787,7 @@ class Component extends DCLogic {
           ? { estadoTxt: "No se puede reparar: viene de vuelta del relojero", estBg: "#b91c1c", estFg: "#fff" }
           : k === 1 && p.relojeroTaller
           ? { estadoTxt: gar + "Lo tiene el relojero en su taller para pasar costo", estBg: p.taller === "enrique" ? "#15803d" : "#6d28d9", estFg: "#fff" }
-          : { estadoTxt: gar + ETAPAS[k][0], estBg: p.garantia ? "#b91c1c" : ETAPAS[k][1], estFg: p.garantia ? "#fff" : ETAPAS[k][2] })
+          : (p.estatus === "cotizado" && p.esperaAnticipo ? { estadoTxt: "ESPERA ANTICIPO", estBg: "#6d28d9", estFg: "#fff" } : { estadoTxt: gar + ETAPAS[k][0], estBg: p.garantia ? "#b91c1c" : ETAPAS[k][1], estFg: p.garantia ? "#fff" : ETAPAS[k][2] }))
       });
     });
     return o;
@@ -4520,6 +4520,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
       return Object.assign({}, g, { folios: orden.map(f => {
         const n = f.piezas.length, multi = n > 1;
         return Object.assign(f, { puedeWaCot: !!waUrl(f.tel, "x") && montoFolio(f.folioObj || f).completo,
+          cardBg: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo) ? "#ede9fe" : "#fff",
           anticipoEsp: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo),
           anticipoTxt: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo) ? "Espera anticipo ✕" : "Espera anticipo",
           anticipoBg: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo) ? "#6d28d9" : "#fff",
@@ -4543,7 +4544,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
             const frase = rel ? (k === 1 ? "tu reloj" : "tus relojes") : joy ? (k === 1 ? "tu pieza de joyería" : "tus piezas de joyería") : "tus piezas";
             const txt = (nom ? "Hola " + nom + ", hablamos de Joyería Suiza, " : "Hola, hablamos de Joyería Suiza, ") + frase + ", tu cotización es " + dinero(m.saldo) + ". ¿Gustas autorizar?";
             const u = waUrl(fo.tel, txt); if (u) window.open(u, "_blank"); },
-          nTxt: n + " piezas", multi, borde: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo) ? "2px solid #6d28d9" : (multi ? "2px solid #000" : "1px solid #d9d9d6"), cabBg: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo) ? "#ede9fe" : (multi ? "#f1f1f1" : "#fff"),
+          nTxt: n + " piezas", multi, borde: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo) ? "2px solid #6d28d9" : (multi ? "2px solid #000" : "1px solid #d9d9d6"), cabBg: (f.folioObj || f).piezas.some(q => q.estatus === "cotizado" && q.esperaAnticipo) ? "#c4b5fd" : (multi ? "#f1f1f1" : "#fff"),
           piezas: f.piezas.map((p, i) => Object.assign({}, p, { multi, numTxt: "Pieza " + (i + 1) + " de " + n, sep: i ? "1px dashed #d0d0cc" : "none" })) });
       }) });
     });
@@ -5483,7 +5484,7 @@ const peso = tomar("peso", p.peso) || "", kil = tomar("kilataje", p.kilataje) ||
             else if (p.rosaTaller || ["cotizado", "autorizado", "taller"].indexOf(p.estatus) >= 0) c = { txt: "Trabajándose en Rosa", bg: "#6d28d9", fg: "#fff" };
             else return;
             const gar = p.garantia ? "GARANTÍA · " : "";
-            piezas.push({ desc: p.desc || p.tipo || "—", montoTxt: p.precio != null ? "Público " + dinero(p.precio) : "", estadoTxt: gar + c.txt, estBg: p.garantia ? "#b91c1c" : c.bg, estFg: p.garantia ? "#fff" : c.fg });
+            piezas.push({ desc: p.desc || p.tipo || "—", montoTxt: p.precio != null ? "Público " + dinero(p.precio) : "", estadoTxt: p.estatus === "cotizado" && p.esperaAnticipo ? "ESPERA ANTICIPO" : gar + c.txt, estBg: p.estatus === "cotizado" && p.esperaAnticipo ? "#6d28d9" : (p.garantia ? "#b91c1c" : c.bg), estFg: p.estatus === "cotizado" && p.esperaAnticipo ? "#fff" : (p.garantia ? "#fff" : c.fg) });
           });
           if (!piezas.length) return;
           const d = this.diasSinMover(f);
